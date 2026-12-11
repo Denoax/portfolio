@@ -97,7 +97,7 @@ const content = [
   [
     'paseo-kona',
     'Paseo Kona',
-    ['Paseo', 'Kona'],
+    ['Paseo Kona'],
     'A Kona theme and desktop integration for Paseo.',
     'desktop',
     'paseo-kona',

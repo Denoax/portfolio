@@ -68,17 +68,10 @@
       "name": "paseo-kona",
       "sourceRevision": "93c7eea0e5229997bc7674003493b99d60118f91",
       "idle": {
-        "src": "/assets/previews/paseo-kona-worlds002-poster.webp",
-        "portrait": "/assets/previews/paseo-kona-worlds002-portrait.webp"
+        "src": "/assets/previews/paseo-kona-worlds001-poster.webp",
+        "portrait": "/assets/previews/paseo-kona-worlds001-portrait.webp"
       },
-      "hover": {
-        "webm": "/assets/previews/paseo-kona-worlds002.webm",
-        "mp4": "/assets/previews/paseo-kona-worlds002.mp4",
-        "gif": "/assets/previews/paseo-kona-worlds002.gif",
-        "portraitWebm": "/assets/previews/paseo-kona-worlds002-portrait.webm",
-        "portraitMp4": "/assets/previews/paseo-kona-worlds002-portrait.mp4",
-        "portraitGif": "/assets/previews/paseo-kona-worlds002-portrait.gif"
-      }
+      "hover": null
     },
     {
       "name": "cachyos-amethyst-dotfiles",
@@ -114,18 +107,18 @@
     },
     {
       "name": "janktrace",
-      "sourceRevision": "cd18c04f1d17c624fbd635fad074162a7eafa52d",
+      "sourceRevision": "d7e04a78f855b269aa282b2d67a076091a62cbf3",
       "idle": {
-        "src": "/assets/previews/janktrace-worlds002-poster.webp",
-        "portrait": "/assets/previews/janktrace-worlds002-portrait.webp"
+        "src": "/assets/previews/janktrace-worlds003-poster.webp",
+        "portrait": "/assets/previews/janktrace-worlds003-portrait.webp"
       },
       "hover": {
-        "webm": "/assets/previews/janktrace-worlds002.webm",
-        "mp4": "/assets/previews/janktrace-worlds002.mp4",
-        "gif": "/assets/previews/janktrace-worlds002.gif",
-        "portraitWebm": "/assets/previews/janktrace-worlds002-portrait.webm",
-        "portraitMp4": "/assets/previews/janktrace-worlds002-portrait.mp4",
-        "portraitGif": "/assets/previews/janktrace-worlds002-portrait.gif"
+        "webm": "/assets/previews/janktrace-worlds003.webm",
+        "mp4": "/assets/previews/janktrace-worlds003.mp4",
+        "gif": "/assets/previews/janktrace-worlds003.gif",
+        "portraitWebm": "/assets/previews/janktrace-worlds003-portrait.webm",
+        "portraitMp4": "/assets/previews/janktrace-worlds003-portrait.mp4",
+        "portraitGif": "/assets/previews/janktrace-worlds003-portrait.gif"
       }
     },
     {

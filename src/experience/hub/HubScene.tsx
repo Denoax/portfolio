@@ -542,7 +542,8 @@ export function HubScene({
       if (view.presentation === 'activity' && !flat) {
         const settle = 1 - THREE.MathUtils.smoothstep(distance, 0.003, 0.12)
         for (let corner = 0; corner < points.length; corner++) {
-          const x = profile.x + (corner % 2 === 0 ? -0.5 : 0.5) * profile.width
+          // Keep the projected winding: top-left, top-right, bottom-right, bottom-left.
+          const x = profile.x + (corner === 0 || corner === 3 ? -0.5 : 0.5) * profile.width
           const y = profile.y + (corner < 2 ? -0.5 : 0.5) * profile.height
           points[corner].x = THREE.MathUtils.lerp(points[corner].x, x, settle)
           points[corner].y = THREE.MathUtils.lerp(points[corner].y, y, settle)

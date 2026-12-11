@@ -103,6 +103,9 @@
   clip-path: inset(0 0 var(--pane-hidden-px, 10000px) 0);
   mask-image: linear-gradient(to bottom, black var(--pane-solid-px, 0px), transparent var(--pane-front-px, 0px));
 }
+[data-pane-flight].glass-window[data-pane-front='0']::before {
+  visibility: hidden;
+}
 [data-pane-flight] .pane-close {
   pointer-events: auto;
 }
@@ -198,9 +201,8 @@
   outline-offset: 3px;
 }
 
-/* The header panes cover the actual DOM reel in projection. Their shared
-   front clips paint and hit testing to the same exposed portion of the pane. */
-:is(#projects-index, #info-panel, #experience-settings)[data-pane-flight],
+/* The backdrop and controls are clipped at the arrival front. An ancestor
+   clip on the dialog would isolate its backdrop from the projected reel. */
 .portfolio-nav-shell[data-pane-flight] {
   clip-path: inset(0 0 var(--pane-hidden-px, 10000px) 0);
 }

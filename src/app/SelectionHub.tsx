@@ -688,14 +688,17 @@ export function SelectionHub({
               }}
             />
           </div>
-          <div className="menu-native-viewport">
-            {menuViews
-              .filter((view) => view.presentation !== 'media')
-              .map((native) => {
-                const current = native.id === project.id
-                return (
+          {menuViews
+            .filter((view) => view.presentation !== 'media')
+            .map((native) => {
+              const current = native.id === project.id
+              return (
+                <div
+                  className="menu-native-viewport"
+                  data-native-aperture={native.presentation}
+                  key={native.id}
+                >
                   <div
-                    key={native.id}
                     className={`menu-projected-target menu-native-panel ${current ? 'menu-preview-target' : ''}`}
                     ref={(node) => {
                       if (node)
@@ -752,9 +755,9 @@ export function SelectionHub({
                       />
                     )}
                   </div>
-                )
-              })}
-          </div>
+                </div>
+              )
+            })}
           <div className="menu-text-viewport">
             {menuViews.map((item) => {
               const current = item.id === menuViews[view].id

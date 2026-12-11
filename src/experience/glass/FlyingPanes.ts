@@ -4,6 +4,7 @@ import type { Point2, TileFlight, TilePose } from '../../core/paneFlight'
 import { paneFlights, PANE_BLEND_PX } from './PaneFlights'
 import type { PaneFlightField } from './PaneFlights'
 import { themeColor, themeInkMix } from '../../core/theme'
+import { glassOptics } from '../../core/glassOptics'
 
 const CAPACITY = 32768, REEL_INK_RECTS = 9
 export const flightAtlasSize = () => window.devicePixelRatio > 1 ? 3072 : 2048
@@ -78,6 +79,7 @@ export class FlyingPanes {
       uPaintRects: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uLightPaintRects: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uFilm: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
+      uPaneOptics: { value: Array.from({ length: 4 }, () => new THREE.Vector3()) },
       uRadius: { value: [0, 0, 0, 0] },
       uHeaderField: { value: [0, 0, 0, 0] },
       uReelInk: { value: Array.from({ length: REEL_INK_RECTS }, () => new THREE.Vector4()) },
@@ -92,25 +94,61 @@ export class FlyingPanes {
        vec3 pose=tilePose(state.x,opening,uFresh[i]>.5,state.w,r,uAnchors[i],aTarget,aSeed,aFrom,aVelocity,aAlpha,uSize.x,(r.z/uCells[i].x)*(r.w/uCells[i].y));
        vec2 p=pose.xy+vec2(position.x,-position.y)*uCells[i];gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);
        vTarget=aTarget+vec2(position.x,-position.y)*uCells[i]/r.zw;vField=aField;vAlpha=pose.z;}`,
-      fragmentShader: `precision highp float;out vec4 outColor;uniform sampler2D uBase,uPaint;uniform vec2 uSize,uPixelRatio;uniform vec4 uReelInk[${REEL_INK_RECTS}],uRects[4],uStates[4],uPaintRects[4],uLightPaintRects[4],uFilm[4];uniform float uRadius[4],uHeaderField[4],uThemeMix,uAtlasSize;in vec2 vTarget;flat in float vField;in float vAlpha;
+      fragmentShader: `precision highp float;out vec4 outColor;uniform sampler2D uBase,uPaint;uniform vec2 uSize,uPixelRatio;uniform vec4 uReelInk[${REEL_INK_RECTS}],uRects[4],uStates[4],uPaintRects[4],uLightPaintRects[4],uFilm[4];uniform vec3 uPaneOptics[4];uniform float uRadius[4],uHeaderField[4],uThemeMix,uAtlasSize;in vec2 vTarget;flat in float vField;in float vAlpha;
       vec3 toLinear(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}
       vec3 toSRGB(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
+      vec3 sampleScene(vec2 p) {
+        return texture(uBase,clamp(p/uSize,0.,1.)).rgb;
+      }
+      vec3 temperedScene(vec2 p) {
+        // A compact separable kernel approximates the settled pane's 9px blur.
+        vec3 color=vec3(0.);
+        for(int y=-1;y<=1;y++){
+          for(int x=-1;x<=1;x++){
+            float weight=(x==0?.5:.25)*(y==0?.5:.25);
+            color+=sampleScene(p+vec2(float(x),float(y))*12.7)*weight;
+          }
+        }
+        return color;
+      }
       void main(){if(vAlpha<.001)discard;int i=int(vField);vec4 r=uRects[i],paintRect=uPaintRects[i];
-       // Coverage is cut in final-cell coordinates only after every cell at the
-       // native front has arrived. No center-based row discard leaves half cells.
+       vec2 screen=gl_FragCoord.xy/uPixelRatio;
+       vec2 pixel=vec2(screen.x,uSize.y-screen.y);
+       // Use the same screen-space front as the native backdrop. A stray tile
+       // outside that front still owns its pixels, even on interrupted travel.
        float seam=min(${PANE_BLEND_PX}.0,(1.-uStates[i].z)*r.w);
-       float takeover=uStates[i].y>.5?(seam>.001?smoothstep(0.,seam,(uStates[i].z-vTarget.y)*r.w):float(vTarget.y<uStates[i].z)):0.;
+       vec2 target=r.xy+vTarget*r.zw;
+       float arrival=uStates[i].z*r.w-(pixel.y-r.y);
+       float distanceToDestination=length(pixel-target);
+       float takeover=uStates[i].y>.5&&uStates[i].z>0.&&distanceToDestination<.75
+         ?(seam>.001?clamp(arrival/seam,0.,1.):float(arrival>0.)):0.;
        if(takeover>.999)discard;
        vec2 local=(vTarget-.5)*r.zw,q=abs(local)-r.zw*.5+uRadius[i];float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uRadius[i];if(d>0.)discard;
-       vec2 samplePoint=r.xy+r.zw*.5+local/1.095;vec3 backdrop=texture(uBase,vec2(samplePoint.x/uSize.x,1.-samplePoint.y/uSize.y)).rgb;
+       vec3 optics=uPaneOptics[i];
+       vec3 backdrop;
+       if(optics.x>0.){
+         vec2 normal=q.x>0.&&q.y>0.?normalize(q)*sign(local)
+           :q.x>q.y?vec2(sign(local.x),0.):vec2(0.,sign(local.y));
+         normal.y=-normal.y;
+         local.y=-local.y;
+         float rim=clamp(1.+d/optics.y,0.,1.);
+         float shift=optics.y*optics.z*rim*rim*(3.-2.*rim);
+         // Glass follows the scene beneath each shard. Converge on the pane's
+         // optical offset only when the cell is approaching its own destination.
+         float alignment=1.-smoothstep(0.,24.,distanceToDestination);
+         vec2 refraction=local*(1./optics.x-1.)*alignment-normal*shift;
+         backdrop=temperedScene(screen+refraction);
+         backdrop+=pow(rim,3.)*(.012+.07*max(0.,dot(normal,normalize(vec2(-.5,1.)))));
+       }else{
+         vec2 samplePoint=r.xy+r.zw*.5+local/1.095;
+         backdrop=sampleScene(vec2(samplePoint.x,uSize.y-samplePoint.y));
+       }
        vec3 glass=mix(backdrop,uFilm[i].rgb,uFilm[i].a);vec2 paintUv=(paintRect.xy+vTarget*paintRect.zw)/uAtlasSize;vec4 foreground=texture(uPaint,vec2(paintUv.x,1.-paintUv.y));
        vec4 lightRect=uLightPaintRects[i];vec2 lightUv=(lightRect.xy+vTarget*lightRect.zw)/uAtlasSize;vec4 lightPaint=texture(uPaint,vec2(lightUv.x,1.-lightUv.y));
        foreground=vec4(toSRGB(mix(toLinear(foreground.rgb),toLinear(lightPaint.rgb),uThemeMix)),mix(foreground.a,lightPaint.a,uThemeMix));
        // Native projected ink stays in front of loose glass tiles. Fade their
        // painted labels at that crossing; the arrived pane owns native labels.
        if(uHeaderField[i]>.5){
-         vec2 pixel=gl_FragCoord.xy/uPixelRatio;
-         pixel.y=uSize.y-pixel.y;
          float ink=0.;
          for(int j=0;j<${REEL_INK_RECTS};j++){
            vec4 bounds=uReelInk[j];
@@ -265,6 +303,10 @@ export class FlyingPanes {
       this.uniforms.uFresh.value[slot] = Number(field.flight.fresh !== false)
       const rgb = field.themed ? themeColor('080808', 'f3f5f7', light).match(/[\d.]+/g)!.map(Number) : [16, 19, 24]
       ;(this.uniforms.uFilm.value as THREE.Vector4[])[slot].set(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, field.pane ? 0.64 : 0.2)
+      const optics = glassOptics(r.width, r.height, field.radius, field.pane)
+      ;(this.uniforms.uPaneOptics.value as THREE.Vector3[])[slot].set(
+        field.pane ? optics.magnification : 0, optics.bevel, optics.bend,
+      )
       this.uniforms.uHeaderField.value[slot] = Number(field.node.matches('#projects-index,#info-panel,#experience-settings,.portfolio-nav-shell'))
       this.uniforms.uRadius.value[slot] = Math.min(field.radius, r.width / 2, r.height / 2)
       paneFlights.metrics.degradedTileSize = Math.max(paneFlights.metrics.degradedTileSize, r.width / cached.cols, r.height / cached.rows)

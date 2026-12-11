@@ -240,7 +240,7 @@ class PaneFlightRegistry {
     node.dataset.paneFront = String(field.front)
     const selector = node.matches('.portfolio-nav-shell')
       ? ':scope > *'
-      : '.settings-heading h2,.settings-body,.info-body,.help-heading > :not(button),.help-body,.index-heading h2,.projects-index-rows'
+      : '.settings-heading h2,.settings-body,.info-body,.help-heading > :not(button),.help-body,.index-heading h2,.projects-index-rows,.pane-close'
     field.groups = [...node.querySelectorAll<HTMLElement>(selector)].map(
       (element) => {
         const r = element.getBoundingClientRect()

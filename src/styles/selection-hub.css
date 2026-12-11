@@ -1831,7 +1831,7 @@ html:has(.selection-hub) {
 }
 
 @media (max-width: 719px) {
-  .menu-native-viewport:has([data-native-presentation='activity'][data-current='true']) {
+  .menu-native-viewport[data-native-aperture='activity'] {
     mask-image: linear-gradient(to bottom, transparent 70px, #000 110px, #000 44%, transparent 45.5%);
   }
 }
