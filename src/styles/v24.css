@@ -177,3 +177,86 @@
   white-space: nowrap;
   font-size: min(clamp(84px, calc(var(--text-slot-height) * 0.54), 198px), calc(var(--text-slot-width) * 0.43));
 }
+
+.hub-info .info-replay.hub-text {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  color: var(--site-ink);
+  background: color-mix(in srgb, var(--site-ink) 12%, var(--site-base));
+  font-size: 14px;
+}
+.hub-info .info-replay.hub-text:hover {
+  background: color-mix(in srgb, var(--site-ink) 18%, var(--site-base));
+}
+.hub-info .info-replay.hub-text:active {
+  background: color-mix(in srgb, var(--site-ink) 25%, var(--site-base));
+}
+.hub-info .info-replay.hub-text:focus-visible {
+  outline: 2px solid var(--site-ink);
+  outline-offset: 3px;
+}
+
+/* The header panes cover the actual DOM reel in projection. Their shared
+   front clips paint and hit testing to the same exposed portion of the pane. */
+:is(#projects-index, #info-panel, #experience-settings)[data-pane-flight],
+.portfolio-nav-shell[data-pane-flight] {
+  clip-path: inset(0 0 var(--pane-hidden-px, 10000px) 0);
+}
+:is(#projects-index, #info-panel, #experience-settings)[data-glass-mode='gpu']::before {
+  backdrop-filter: blur(9px);
+}
+:is(#projects-index, #info-panel, #experience-settings)[data-pane-flight] {
+  border: 0;
+}
+.hub-degraded {
+  pointer-events: none;
+}
+.hub-degraded button {
+  pointer-events: auto;
+}
+@media (max-width: 899px) {
+  .portfolio-nav-shell {
+    max-height: calc(100dvh - 84px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    color: var(--site-ink);
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--site-base) 90%, var(--site-ink));
+  }
+  .portfolio-nav-shell[data-pane-flight] {
+    border-color: transparent;
+  }
+  .portfolio-nav-shell[data-pane-flight]::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: color-mix(in srgb, var(--site-base) 90%, var(--site-ink));
+    clip-path: inset(0 0 var(--pane-hidden-px, 10000px) 0);
+    mask-image: linear-gradient(to bottom, black var(--pane-solid-px, 0px), transparent var(--pane-front-px, 0px));
+    pointer-events: none;
+  }
+  .portfolio-nav-shell .gooey-label {
+    font-size: 14px;
+  }
+}
+
+.farm-preview-replay {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  min-height: 40px;
+  padding: 8px 13px;
+  border: 1px solid #ffffff57;
+  border-radius: 14px;
+  color: #fff;
+  background: #13150dd9;
+  font-size: 13px;
+  cursor: pointer;
+}
+.farm-preview-replay:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}

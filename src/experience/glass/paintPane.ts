@@ -10,17 +10,19 @@ export function paintPane(
   mode?: 'dark' | 'light',
 ) {
   const canvas = reusable ?? document.createElement('canvas')
-  canvas.width = Math.ceil(width)
-  canvas.height = Math.ceil(height)
+  const dpr = Math.min(2, window.devicePixelRatio || 1)
+  canvas.width = Math.ceil(width * dpr)
+  canvas.height = Math.ceil(height * dpr)
   const ctx = canvas.getContext('2d')!,
     origin = node.getBoundingClientRect()
+  ctx.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
   const color = mode ? panePaintColor(node, mode) : (value: string) => value
   const visible = (e: Element) => {
     const s = getComputedStyle(e)
     return (
       s.display !== 'none' &&
       s.visibility !== 'hidden' &&
-      !e.closest('[hidden],[data-glass-copy],.pane-close')
+      !e.closest('[hidden],[data-glass-copy]')
     )
   }
   for (const element of node.querySelectorAll<HTMLElement>(

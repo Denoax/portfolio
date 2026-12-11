@@ -30,7 +30,7 @@ export class PreviewPlayback {
   private sequence = 0
   private allowed = true
   private canStart = true
-  private intent: 'hover' | 'explicit' | null = null
+  private intent: 'hover' | 'explicit' | 'selection' | null = null
   private paused = false
   private owner: MediaOwner | null = null
   private snapshot: PreviewSnapshot = {
@@ -112,6 +112,7 @@ export class PreviewPlayback {
       if (owner.frame !== null)
         owner.video.cancelVideoFrameCallback?.(owner.frame)
       owner.video.onerror = null
+      owner.video.onended = null
       owner.video.removeEventListener('loadeddata', owner.decoded)
       owner.video.pause()
       owner.video.removeAttribute('src')
@@ -120,7 +121,7 @@ export class PreviewPlayback {
     }
     if (this.snapshot.state !== 'poster') this.publish('poster', null)
   }
-  start(project: Project, intent: 'hover' | 'explicit' = 'hover') {
+  start(project: Project, intent: 'hover' | 'explicit' | 'selection' = 'hover') {
     if (!this.canStart || !this.allowed || this.paused || document.hidden)
       return
     // A real still is a complete preview, with no decoder or failed-video state.
@@ -130,7 +131,8 @@ export class PreviewPlayback {
     }
     if (
       this.snapshot.projectId === project.id &&
-      ['preparing', 'playing', 'gif'].includes(this.snapshot.state)
+      (['preparing', 'playing', 'gif'].includes(this.snapshot.state) ||
+        (this.snapshot.state === 'error' && intent === 'hover'))
     ) {
       if (intent === 'explicit') this.intent = intent
       return
@@ -140,7 +142,7 @@ export class PreviewPlayback {
     const video = document.createElement('video')
     video.muted = true
     video.playsInline = true
-    video.loop = true
+    video.loop = !project.playOnSelection
     video.preload = 'auto'
     video.className = 'owned-preview-decoder'
     video.setAttribute('aria-hidden', 'true')
@@ -157,7 +159,7 @@ export class PreviewPlayback {
           : project.mp4
         : null
     if (!source) {
-      this.publish('gif', project.id)
+      this.publish(intent === 'selection' ? 'error' : 'gif', project.id)
       return
     }
     const owner: MediaOwner = {
@@ -182,6 +184,9 @@ export class PreviewPlayback {
       this.publish('error', project.id)
     }
     video.onerror = fail
+    video.onended = () => {
+      if (current()) this.stop()
+    }
     video.src = source
     document.body.appendChild(video)
     owner.timeout = setTimeout(fail, 8000)

@@ -1,11 +1,12 @@
 import * as THREE from 'three'
 import { paneTilePose, paneFlightGLSL, tileSeed } from '../../core/paneFlight'
 import type { Point2, TileFlight, TilePose } from '../../core/paneFlight'
-import { paneFlights } from './PaneFlights'
+import { paneFlights, PANE_BLEND_PX } from './PaneFlights'
 import type { PaneFlightField } from './PaneFlights'
 import { themeColor, themeInkMix } from '../../core/theme'
 
-const CAPACITY = 32768, SLOT = 1024, ATLAS = 2048
+const CAPACITY = 32768, REEL_INK_RECTS = 9
+export const flightAtlasSize = () => window.devicePixelRatio > 1 ? 3072 : 2048
 type GeometryField = {
   epoch: number
   cols: number
@@ -32,6 +33,7 @@ export class FlyingPanes {
   readonly material: THREE.RawShaderMaterial
   private canvas = document.createElement('canvas')
   private texture: THREE.CanvasTexture
+  private slotSize = flightAtlasSize() / 2
   private fields = new Map<string, GeometryField>()
   private geometryKey = ''
   private compilation: Promise<void> | null = null
@@ -43,7 +45,7 @@ export class FlyingPanes {
   private origin: Point2 = { x: 0, y: 0 }
   private speed: Point2 = { x: 0, y: 0 }
   constructor(shared: { uBase: THREE.IUniform; uSize: THREE.IUniform; uPixelRatio: THREE.IUniform }) {
-    this.canvas.width = this.canvas.height = ATLAS
+    this.canvas.width = this.canvas.height = this.slotSize * 2
     this.texture = new THREE.CanvasTexture(this.canvas)
     this.texture.colorSpace = THREE.NoColorSpace
     this.texture.generateMipmaps = false
@@ -66,6 +68,7 @@ export class FlyingPanes {
     this.uniforms = {
       ...shared,
       uPaint: { value: this.texture },
+      uAtlasSize: { value: this.canvas.width },
       uThemeMix: { value: 0 },
       uRects: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uAnchors: { value: Array.from({ length: 4 }, () => new THREE.Vector2()) },
@@ -76,6 +79,8 @@ export class FlyingPanes {
       uLightPaintRects: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uFilm: { value: Array.from({ length: 4 }, () => new THREE.Vector4()) },
       uRadius: { value: [0, 0, 0, 0] },
+      uHeaderField: { value: [0, 0, 0, 0] },
+      uReelInk: { value: Array.from({ length: REEL_INK_RECTS }, () => new THREE.Vector4()) },
     }
     this.material = new THREE.RawShaderMaterial({
       uniforms: this.uniforms, glslVersion: THREE.GLSL3,
@@ -87,20 +92,34 @@ export class FlyingPanes {
        vec3 pose=tilePose(state.x,opening,uFresh[i]>.5,state.w,r,uAnchors[i],aTarget,aSeed,aFrom,aVelocity,aAlpha,uSize.x,(r.z/uCells[i].x)*(r.w/uCells[i].y));
        vec2 p=pose.xy+vec2(position.x,-position.y)*uCells[i];gl_Position=vec4(p.x/uSize.x*2.-1.,1.-p.y/uSize.y*2.,0.,1.);
        vTarget=aTarget+vec2(position.x,-position.y)*uCells[i]/r.zw;vField=aField;vAlpha=pose.z;}`,
-      fragmentShader: `precision highp float;out vec4 outColor;uniform sampler2D uBase,uPaint;uniform vec2 uSize;uniform vec4 uRects[4],uStates[4],uPaintRects[4],uLightPaintRects[4],uFilm[4];uniform float uRadius[4],uThemeMix;in vec2 vTarget;flat in float vField;in float vAlpha;
+      fragmentShader: `precision highp float;out vec4 outColor;uniform sampler2D uBase,uPaint;uniform vec2 uSize,uPixelRatio;uniform vec4 uReelInk[${REEL_INK_RECTS}],uRects[4],uStates[4],uPaintRects[4],uLightPaintRects[4],uFilm[4];uniform float uRadius[4],uHeaderField[4],uThemeMix,uAtlasSize;in vec2 vTarget;flat in float vField;in float vAlpha;
       vec3 toLinear(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}
       vec3 toSRGB(vec3 c){return mix(c*12.92,1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055,step(vec3(.0031308),c));}
       void main(){if(vAlpha<.001)discard;int i=int(vField);vec4 r=uRects[i],paintRect=uPaintRects[i];
        // Coverage is cut in final-cell coordinates only after every cell at the
        // native front has arrived. No center-based row discard leaves half cells.
-       float seam=min(10.,(1.-uStates[i].z)*r.w);
+       float seam=min(${PANE_BLEND_PX}.0,(1.-uStates[i].z)*r.w);
        float takeover=uStates[i].y>.5?(seam>.001?smoothstep(0.,seam,(uStates[i].z-vTarget.y)*r.w):float(vTarget.y<uStates[i].z)):0.;
        if(takeover>.999)discard;
        vec2 local=(vTarget-.5)*r.zw,q=abs(local)-r.zw*.5+uRadius[i];float d=length(max(q,0.))+min(max(q.x,q.y),0.)-uRadius[i];if(d>0.)discard;
        vec2 samplePoint=r.xy+r.zw*.5+local/1.095;vec3 backdrop=texture(uBase,vec2(samplePoint.x/uSize.x,1.-samplePoint.y/uSize.y)).rgb;
-       vec3 glass=mix(backdrop,uFilm[i].rgb,uFilm[i].a);vec2 paintUv=(paintRect.xy+vTarget*paintRect.zw)/2048.;vec4 foreground=texture(uPaint,vec2(paintUv.x,1.-paintUv.y));
-       vec4 lightRect=uLightPaintRects[i];vec2 lightUv=(lightRect.xy+vTarget*lightRect.zw)/2048.;vec4 lightPaint=texture(uPaint,vec2(lightUv.x,1.-lightUv.y));
+       vec3 glass=mix(backdrop,uFilm[i].rgb,uFilm[i].a);vec2 paintUv=(paintRect.xy+vTarget*paintRect.zw)/uAtlasSize;vec4 foreground=texture(uPaint,vec2(paintUv.x,1.-paintUv.y));
+       vec4 lightRect=uLightPaintRects[i];vec2 lightUv=(lightRect.xy+vTarget*lightRect.zw)/uAtlasSize;vec4 lightPaint=texture(uPaint,vec2(lightUv.x,1.-lightUv.y));
        foreground=vec4(toSRGB(mix(toLinear(foreground.rgb),toLinear(lightPaint.rgb),uThemeMix)),mix(foreground.a,lightPaint.a,uThemeMix));
+       // Native projected ink stays in front of loose glass tiles. Fade their
+       // painted labels at that crossing; the arrived pane owns native labels.
+       if(uHeaderField[i]>.5){
+         vec2 pixel=gl_FragCoord.xy/uPixelRatio;
+         pixel.y=uSize.y-pixel.y;
+         float ink=0.;
+         for(int j=0;j<${REEL_INK_RECTS};j++){
+           vec4 bounds=uReelInk[j];
+           if(bounds.z<=bounds.x)continue;
+           vec2 outside=max(bounds.xy-pixel,pixel-bounds.zw);
+           ink=max(ink,1.-smoothstep(0.,5.,max(outside.x,outside.y)));
+         }
+         foreground.a*=1.-ink;
+       }
        outColor=vec4(mix(glass,foreground.rgb,foreground.a),vAlpha*(1.-takeover));}`,
     })
     const mesh = new THREE.Mesh(this.geometry, this.material)
@@ -119,6 +138,20 @@ export class FlyingPanes {
       this.geometryKey = ''
       paneFlights.metrics.tiles = 0
       return 0
+    }
+    const inkRects = this.uniforms.uReelInk.value as THREE.Vector4[]
+    inkRects.forEach((rect) => rect.set(0, 0, 0, 0))
+    if (active.some(({ node }) => node.matches('#projects-index,#info-panel,#experience-settings,.portfolio-nav-shell'))) {
+      let index = 0
+      for (const banner of document.querySelectorAll<HTMLElement>('.menu-project')) {
+        if (banner.style.visibility !== 'visible' || Number(banner.style.opacity) < 0.1) continue
+        for (const ink of banner.querySelectorAll('h1,.menu-description,.menu-actions')) {
+          if (index === inkRects.length) break
+          const box = ink.getBoundingClientRect()
+          if (box.right <= 0 || box.left >= innerWidth || box.bottom <= 0 || box.top >= innerHeight) continue
+          inkRects[index++].set(box.left, box.top, box.right, box.bottom)
+        }
+      }
     }
     const area = active.reduce((n, f) => n + f.flight.rect.width * f.flight.rect.height, 0)
     const cell = Math.max(4, Math.ceil(Math.sqrt(area / CAPACITY)))
@@ -204,16 +237,24 @@ export class FlyingPanes {
     active.forEach((field, slot) => {
       const r = field.flight.rect, cached = this.fields.get(field.key)!
       if (cached.slot !== slot || cached.paintVersion !== field.paintVersion || cached.paint !== field.paint) {
-        const sx = (slot % 2) * SLOT, sy = Math.floor(slot / 2) * SLOT
-        ctx.clearRect(sx, sy, SLOT, SLOT)
+        const size = this.slotSize
+        const sx = (slot % 2) * size, sy = Math.floor(slot / 2) * size
+        ctx.clearRect(sx, sy, size, size)
         // Both native theme endpoints fit side by side in the existing slot.
         // Theme interpolation uploads no texture and rebuilds no trajectories.
-        const scale = Math.min(1, SLOT / (field.paint.width * (field.lightPaint ? 2 : 1)), SLOT / field.paint.height)
+        const paired = Boolean(field.lightPaint)
+        const vertical = paired && field.paint.height < field.paint.width
+        const scale = Math.min(1,
+          size / (field.paint.width * (paired && !vertical ? 2 : 1)),
+          size / (field.paint.height * (vertical ? 2 : 1)),
+        )
         const w = field.paint.width * scale, h = field.paint.height * scale
         ctx.drawImage(field.paint, sx, sy, w, h)
         ;(this.uniforms.uPaintRects.value as THREE.Vector4[])[slot].set(sx, sy, w, h)
-        if (field.lightPaint) ctx.drawImage(field.lightPaint, sx + w, sy, w, h)
-        ;(this.uniforms.uLightPaintRects.value as THREE.Vector4[])[slot].set(sx + (field.lightPaint ? w : 0), sy, w, h)
+        const lx = sx + (paired && !vertical ? w : 0)
+        const ly = sy + (vertical ? h : 0)
+        if (field.lightPaint) ctx.drawImage(field.lightPaint, lx, ly, w, h)
+        ;(this.uniforms.uLightPaintRects.value as THREE.Vector4[])[slot].set(lx, ly, w, h)
         cached.slot = slot; cached.paintVersion = field.paintVersion; cached.paint = field.paint
         atlasDirty = true
       }
@@ -224,6 +265,7 @@ export class FlyingPanes {
       this.uniforms.uFresh.value[slot] = Number(field.flight.fresh !== false)
       const rgb = field.themed ? themeColor('080808', 'f3f5f7', light).match(/[\d.]+/g)!.map(Number) : [16, 19, 24]
       ;(this.uniforms.uFilm.value as THREE.Vector4[])[slot].set(rgb[0] / 255, rgb[1] / 255, rgb[2] / 255, field.pane ? 0.64 : 0.2)
+      this.uniforms.uHeaderField.value[slot] = Number(field.node.matches('#projects-index,#info-panel,#experience-settings,.portfolio-nav-shell'))
       this.uniforms.uRadius.value[slot] = Math.min(field.radius, r.width / 2, r.height / 2)
       paneFlights.metrics.degradedTileSize = Math.max(paneFlights.metrics.degradedTileSize, r.width / cached.cols, r.height / cached.rows)
       cached.flight = { ...this.snapshot(field), tileCount: cached.cols * cached.rows }; cached.nativeFront = field.front

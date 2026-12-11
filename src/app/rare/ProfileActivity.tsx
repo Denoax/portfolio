@@ -16,6 +16,7 @@ const formatter = new Intl.DateTimeFormat('en-CA', {
   year: 'numeric',
   timeZone: 'UTC',
 })
+const retrievalDate = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium' })
 const month = new Intl.DateTimeFormat('en-CA', {
   month: 'short',
   timeZone: 'UTC',
@@ -65,10 +66,11 @@ export function ProfileActivity({
     if (!narrow || !data.calendar) return all
     const start = new Date(data.calendar.range_end + 'T00:00:00Z')
     start.setUTCDate(1)
-    start.setUTCMonth(start.getUTCMonth() - 5)
+    start.setUTCMonth(start.getUTCMonth() - 3)
     return all.filter((day) => day.date >= start.toISOString().slice(0, 10))
   }, [data.calendar, narrow])
   const weeks = useMemo(() => calendarWeeks(days), [days])
+  const tabDate = days.some((day) => day.date === focused) ? focused : days[0]?.date
   const total = days.reduce((sum, day) => sum + day.count, 0)
   const start = days[0]?.date,
     end = days.at(-1)?.date
@@ -112,15 +114,15 @@ export function ProfileActivity({
         {profile && (
           <img
             className="github-avatar"
-            src={`/assets/activity/${profile.avatar_local}`}
-            width="40"
-            height="40"
+            src={`/assets/activity/${profile.avatar_local}?sha=${profile.avatar_sha256}`}
+            width="72"
+            height="72"
             alt={`${profile.name ?? profile.login}'s public GitHub avatar`}
           />
         )}
         <div className="github-identity">
           <h2>
-            {profile?.name ?? '@Denoax'} <span>@Denoax</span>
+            {profile?.name ?? 'GitHub'} <span>@Denoax</span>
           </h2>
           {profile?.bio && <p>{profile.bio}</p>}
           <a href="https://github.com/Denoax" onClick={onProfile}>
@@ -128,7 +130,7 @@ export function ProfileActivity({
           </a>
           {data.profileState !== 'verified-current' && (
             <small>
-              {profile ? 'Last verified profile' : 'Profile unavailable'}
+              {profile ? `Profile verified ${retrievalDate.format(new Date(profile.fetched_at_utc))}` : 'Profile unavailable'}
             </small>
           )}
         </div>
@@ -137,7 +139,7 @@ export function ProfileActivity({
         <h3>{heading}</h3>
         <p className="activity-date">
           {data.calendar
-            ? `${data.calendarState === 'verified-stale' ? 'Last verified' : 'Verified'} ${data.calendar.fetched_at_utc.slice(0, 10)} · public calendar`
+            ? `${data.calendarState === 'verified-stale' ? 'Last verified' : 'Verified'} ${retrievalDate.format(new Date(data.calendar.fetched_at_utc))} · public calendar`
             : 'Calendar unavailable'}
         </p>
         {data.calendar && (
@@ -149,58 +151,51 @@ export function ProfileActivity({
               { '--activity-columns': weeks.length } as React.CSSProperties
             }
           >
-            {weeks.map((week, index) => (
-              <div className="activity-week" role="row" key={index}>
-                <span className="activity-month" aria-hidden="true">
-                  {week.find((d) => d?.date.endsWith('-01'))
-                    ? month.format(
-                        new Date(
-                          week.find((d) => d?.date.endsWith('-01'))!.date +
-                            'T00:00:00Z',
-                        ),
-                      )
-                    : ''}
-                </span>
-                {week.map((day, j) =>
-                  day ? (
-                    <button
-                      type="button"
-                      role="gridcell"
-                      key={day.date}
-                      data-date={day.date}
-                      data-level={day.level}
-                      data-count={day.count}
-                      aria-label={describe(day)}
-                      tabIndex={
-                        active &&
-                        ((!focused && day === days[0]) || focused === day.date)
-                          ? 0
-                          : -1
-                      }
-                      onFocus={() => {
-                        if (active) {
-                          setFocused(day.date)
-                          setTip(day)
-                        }
-                      }}
-                      onBlur={() => setTip(null)}
-                      onPointerEnter={() => {
-                        if (active) setTip(day)
-                      }}
-                      onPointerLeave={() => setTip(null)}
-                      onClick={() => {
-                        if (active) setTip(day)
-                      }}
-                      onKeyDown={(e) => {
-                        if (active) cellKey(e, day)
-                      }}
-                    />
-                  ) : (
-                    <span key={`empty-${j}`} className="activity-padding" />
-                  ),
-                )}
-              </div>
-            ))}
+            {weeks.map((week, index) => {
+              const first = week.find((day) => day?.date.endsWith('-01'))
+              return (
+                <div className="activity-week" role="row" key={index}>
+                  {first && (
+                    <span className="activity-month" aria-hidden="true" data-trailing={index > weeks.length - 3}>
+                      {month.format(new Date(first.date + 'T00:00:00Z'))}
+                    </span>
+                  )}
+                  {week.map((day, j) =>
+                    day ? (
+                      <button
+                        type="button"
+                        role="gridcell"
+                        key={day.date}
+                        data-date={day.date}
+                        data-level={day.level}
+                        data-count={day.count}
+                        aria-label={describe(day)}
+                        tabIndex={active && day.date === tabDate ? 0 : -1}
+                        onFocus={() => {
+                          if (active) {
+                            setFocused(day.date)
+                            setTip(day)
+                          }
+                        }}
+                        onBlur={() => setTip(null)}
+                        onPointerEnter={() => {
+                          if (active) setTip(day)
+                        }}
+                        onPointerLeave={() => setTip(null)}
+                        onClick={() => {
+                          if (active) setTip(day)
+                        }}
+                        onKeyDown={(e) => {
+                          if (active) cellKey(e, day)
+                        }}
+                      />
+                    ) : (
+                      <span key={`empty-${j}`} className="activity-padding" />
+                    ),
+                  )}
+                </div>
+              )
+            })}
           </div>
         )}
         {data.calendarState === 'empty-success' && (

@@ -35,6 +35,14 @@ const copy: Record<string, { overview: string; details: string[] }> = {
       'The preview shows the actual desktop; its repository contains the setup and recovery instructions.',
     ],
   },
+  '1456544569': {
+    overview:
+      'My monochrome CachyOS desktop built with Hyprland and Quickshell, with an amethyst accent.',
+    details: [
+      'Open the interactive showcase to explore the desktop and launcher.',
+      'The repository contains the configuration, installation guidance and source credits.',
+    ],
+  },
   '1367284706': {
     overview:
       'A developer tool for bounded delegation from Codex to Hermes. Codex keeps final authority and verifies the returned work.',
@@ -72,7 +80,7 @@ const copy: Record<string, { overview: string; details: string[] }> = {
       'My C++ solutions to Open Kattis problems. A collection of programming practice and problem-solving work.',
     details: [
       'Competitive-programming solutions, available as source in the repository.',
-      'The preview follows the project’s actual source and test flow.',
+      'The preview shows the Open Kattis Accepted result for Feline Friendship.',
     ],
   },
   '1352586659': {

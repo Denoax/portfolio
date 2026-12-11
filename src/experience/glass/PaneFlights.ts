@@ -2,6 +2,8 @@ import { paneNativeFront, paneFlightOpacity, MENU_OPEN_SECONDS, MENU_CLOSE_SECON
 import type { FlightRect, Point2, TileFlight } from '../../core/paneFlight'
 import { paintPane } from './paintPane'
 
+export const PANE_BLEND_PX = 22
+
 type Group = {
   element: HTMLElement
   top: number
@@ -144,7 +146,9 @@ class PaneFlightRegistry {
     }
     const visibleRect = origin?.getBoundingClientRect()
     const captured = origin ? this.origins.get(origin) : null
-    const anchorRect = visibleRect?.width ? rectOf(visibleRect) : captured && performance.now() - captured.at < 200 ? captured.rect : null
+    const anchorRect = captured && performance.now() - captured.at < 200
+      ? captured.rect
+      : visibleRect?.width ? rectOf(visibleRect) : null
     const anchor: Point2 = anchorRect
       ? { x: anchorRect.x + anchorRect.width / 2, y: anchorRect.y + anchorRect.height }
       : (existing?.flight.anchor ?? {
@@ -251,7 +255,7 @@ class PaneFlightRegistry {
       },
     )
     for (const control of node.querySelectorAll<HTMLElement>(
-      'button,a,input,[tabindex],.angry-slider-gesture,.settings-motion',
+      'button,a,input,[tabindex],.angry-slider-gesture',
     ))
       if (
         !control.matches('.pane-close') &&
@@ -278,7 +282,7 @@ class PaneFlightRegistry {
   }
   private paintFront(field: PaneFlightField) {
     const visible = field.front * field.flight.rect.height
-    const seam = Math.min(10, field.flight.rect.height - visible)
+    const seam = Math.min(PANE_BLEND_PX, field.flight.rect.height - visible)
     field.node.dataset.paneFront = String(field.front)
     field.node.style.setProperty('--pane-front-px', `${visible}px`)
     field.node.style.setProperty('--pane-solid-px', `${Math.max(0, visible - seam)}px`)
@@ -337,16 +341,6 @@ class PaneFlightRegistry {
         const theme = field.themed ? 'paired' : (document.documentElement.dataset.colorTheme ?? '')
         const themeChanged = theme !== field.theme
         field.flight.viewportWidth = innerWidth
-        if (
-          field.trigger?.isConnected &&
-          field.trigger.getClientRects().length
-        ) {
-          const anchor = field.trigger.getBoundingClientRect()
-          field.flight.anchor = {
-            x: anchor.left + anchor.width / 2,
-            y: anchor.bottom,
-          }
-        }
         if (r.width > 0 && r.height > 0) {
           if (resized) {
             const front = field.front

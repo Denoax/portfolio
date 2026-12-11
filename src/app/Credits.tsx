@@ -175,6 +175,24 @@ export function Credits() {
           </a>
           . Creator media is reference material only.
         </p>
+        <h2>Worlds previews</h2>
+        <p>
+          Original floor by Mani Marami Milani in{' '}
+          <a href="https://github.com/Denoax/visual-music">Visual Music</a>.
+          The portfolio preview is silent. The Hermes Workspace preview uses{' '}
+          <a href="https://github.com/Denoax/hermes-workspace">its V6 documentation fixture</a>.
+          The CachyOS Amethyst desktop and launcher recordings come from{' '}
+          <a href="https://denoax.github.io/cachyos-amethyst-dotfiles/">the Amethyst showcase</a>.
+        </p>
+        <p>
+          Farm Stand capture includes Trees in Orchard by{' '}
+          <a href="https://www.pexels.com/photo/trees-in-orchard-17765489/">
+            Mark Stebnicki on Pexels
+          </a>{' '}
+          and the CC0{' '}
+          <a href="https://polyhaven.com/a/food_apple_01">Food Apple 01</a> and{' '}
+          <a href="https://polyhaven.com/a/rough_wood">Rough Wood</a> assets from Poly Haven.
+        </p>
         <h2>Paseo Kona</h2>
         <p>
           Kona theme and desktop integration: Mani Marami Milani. Community fork of{' '}
@@ -190,7 +208,10 @@ export function Credits() {
           </a>
           , shown in original project captures. Aurelia foundation ·
           Holtsetio: <a href="/licenses/Aurelia-MIT.txt">MIT notice</a>. Still
-          fallback images were captured from the original project.
+          fallback images were captured from the original project. Mani Marami
+          Milani’s sanctuary captures are reframed for Worlds under{' '}
+          <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+          Poly Haven’s Rock 07 texture is CC0.
         </p>
         <h2>Original project media and archived journey</h2>
         <p>

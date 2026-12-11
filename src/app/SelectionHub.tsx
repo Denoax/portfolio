@@ -145,6 +145,7 @@ export function SelectionHub({
     innerWidth < 720 ? 64 : 96,
   )
   const touchPreview = useRef<string | null>(null)
+  const selectionPlayed = useRef<string | null>(null)
   const gesture = useRef({
     x: 0,
     y: 0,
@@ -235,7 +236,11 @@ export function SelectionHub({
       return
     }
     const fitTarget = () => {
-      const bounds = art.getBoundingClientRect()
+      let bounds: Pick<DOMRect, 'left' | 'top' | 'width' | 'height'>
+      if (project.presentation === 'activity') {
+        const { x, y, width, height } = pairedReelLayout(innerWidth, innerHeight).profile
+        bounds = { left: x - width / 2, top: y - height / 2, width, height }
+      } else bounds = art.getBoundingClientRect()
       const parent = stage.current!.getBoundingClientRect()
       const target = mediaTarget.current!
       target.style.transform = 'none'
@@ -250,7 +255,11 @@ export function SelectionHub({
     const observer = new ResizeObserver(fitTarget)
     observer.observe(art)
     fitTarget()
-    return () => observer.disconnect()
+    window.addEventListener('resize', fitTarget)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', fitTarget)
+    }
   }, [staticView, view])
   useLayoutEffect(() => {
     const element = scroll.current!,
@@ -309,6 +318,10 @@ export function SelectionHub({
         element.clientHeight,
       ),
       next = activeMenuView(target)
+    if (
+      selectionPlayed.current && menuViews[next].id !== selectionPlayed.current
+    )
+      selectionPlayed.current = null
     state.target = target
     state.settledId = null
     state.saved = target
@@ -427,7 +440,8 @@ export function SelectionHub({
       matchMedia('(hover:hover) and (pointer:fine)').matches
     ) {
       presentation.current.hovered = true
-      if (project.presentation === 'media') previews.start(project)
+      if (project.presentation === 'media' && !project.playOnSelection)
+        previews.start(project)
     }
   }
   const actionHref = project.action.href
@@ -499,9 +513,22 @@ export function SelectionHub({
         settled && (exposed || focused || touchPreview.current === project.id),
       )
       m.hovered = hovered
-      if (hovered && project.presentation === 'media' && !m.reduced)
+      if (project.playOnSelection) {
+        // A pane can delay the first play, but closing it or restoring a tab
+        // cannot play an already consumed selection again.
+        if (
+          settled &&
+          m.settledId === project.id &&
+          !m.reduced &&
+          selectionPlayed.current !== project.id &&
+          !document.querySelector('dialog[open],.portfolio-nav-shell--open')
+        ) {
+          selectionPlayed.current = project.id
+          previews.start(project, 'selection')
+        }
+      } else if (hovered && project.presentation === 'media' && !m.reduced) {
         previews.start(project)
-      else previews.stopHover()
+      } else previews.stopHover()
       raf = requestAnimationFrame(sync)
     }
     sync()
@@ -586,10 +613,7 @@ export function SelectionHub({
             }
             data-ready={staticView ? 'true' : undefined}
             onPointerMove={(event) => {
-              if (event.pointerType === 'mouse') {
-                pointer.current = { x: event.clientX, y: event.clientY }
-                hover(event.clientX, event.clientY)
-              }
+              if (event.pointerType === 'mouse') hover(event.clientX, event.clientY)
             }}
             onPointerLeave={() => {
               pointer.current = { x: NaN, y: NaN }
@@ -602,9 +626,11 @@ export function SelectionHub({
               href={actionHref}
               className="menu-media-action"
               aria-label={`${project.previewMotion ? 'Preview or open' : 'Open'} ${project.title}`}
-              aria-description={project.previewMotion
-                ? 'Hover or focus to preview. On touch, tap once to preview and again to open.'
-                : 'Open this project’s resource.'}
+              aria-description={project.playOnSelection
+                ? 'Use Replay preview to play the entrance again. On touch, tap once to preview and again to open.'
+                : project.previewMotion
+                  ? 'Hover or focus to preview. On touch, tap once to preview and again to open.'
+                  : 'Open this project’s resource.'}
               onPointerDown={(event) => {
                 gesture.current = {
                   x: event.clientX,
@@ -626,7 +652,7 @@ export function SelectionHub({
               onFocus={() => {
                 if (!presentation.current.reduced) {
                   presentation.current.hovered = true
-                  previews.start(project)
+                  if (!project.playOnSelection) previews.start(project)
                 }
               }}
               onBlur={() => {
@@ -656,12 +682,21 @@ export function SelectionHub({
                 ) {
                   event.preventDefault()
                   touchPreview.current = project.id
-                  previews.start(project)
+                  previews.start(project, project.playOnSelection ? 'explicit' : 'hover')
                   return
                 }
                 openProject(event, true)
               }}
             />
+            {project.playOnSelection && !presentation.current.reduced && (
+              <button
+                type="button"
+                className="farm-preview-replay"
+                onClick={() => previews.start(project, 'explicit')}
+              >
+                Replay preview
+              </button>
+            )}
           </div>
           <div className="menu-native-viewport">
             {menuViews
@@ -680,6 +715,7 @@ export function SelectionHub({
                     data-glass-substrate
                     data-project-id={native.id}
                     data-current={current}
+                    data-native-presentation={native.presentation}
                     data-smoke-target={current ? 'media' : undefined}
                     inert={!active || hidden || !current}
                     onPointerMove={(event) => {

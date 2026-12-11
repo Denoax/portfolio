@@ -1,10 +1,28 @@
 {
-  "captured_utc": "2026-10-16T08:41:51.642391+00:00",
-  "complete": true,
-  "pages": 1,
+  "captured_utc": "2026-12-11T03:53:23+00:00",
+  "scope": "Curated Worlds. Existing repository observations retain their own timestamps.",
+  "complete": false,
   "public_owner": "Denoax",
-  "count": 11,
+  "public_owner_repository_count": 16,
+  "count": 12,
   "repositories": [
+    {
+      "archived": false,
+      "default_branch": "main",
+      "description": "Black/white/amethyst CachyOS Hyprland + Caelestia configuration and official VS Code CP workflow. Experimental alpha; see validation matrix.",
+      "fork": false,
+      "full_name": "Denoax/cachyos-amethyst-dotfiles",
+      "html_url": "https://github.com/Denoax/cachyos-amethyst-dotfiles",
+      "id": 1456544569,
+      "name": "cachyos-amethyst-dotfiles",
+      "updated_at": "2026-11-17T09:43:25Z",
+      "license": {
+        "name": "MIT License",
+        "spdx_id": "MIT"
+      },
+      "observed_head": "f7f9f5dccc4c545c29768ea8a1f964178ceacaab",
+      "observed_utc": "2026-12-11T03:53:23+00:00"
+    },
     {
       "archived": false,
       "default_branch": "main",
@@ -53,7 +71,7 @@
     {
       "archived": false,
       "default_branch": "main",
-      "description": "Hermes \u00d7 your local model: a local workspace for projects, conversations and code, with separately gated guest-execution controls.",
+      "description": "Hermes × your local model: a local workspace for projects, conversations and code, with separately gated guest-execution controls.",
       "fork": false,
       "full_name": "Denoax/hermes-workspace",
       "html_url": "https://github.com/Denoax/hermes-workspace",
@@ -166,7 +184,7 @@
     {
       "archived": false,
       "default_branch": "main",
-      "description": "Visual Music \u2014 fly through an audio-reactive LED dance floor.",
+      "description": "Visual Music — fly through an audio-reactive LED dance floor.",
       "fork": false,
       "full_name": "Denoax/visual-music",
       "html_url": "https://github.com/Denoax/visual-music",

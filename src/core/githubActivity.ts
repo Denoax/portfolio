@@ -22,6 +22,7 @@ export interface GithubProfile {
   html_url: 'https://github.com/Denoax'
   avatar_url: string
   avatar_local: string
+  avatar_sha256: string
   public_repos: number
   followers: number
   following: number
@@ -127,7 +128,9 @@ export function validateProfile(value: unknown): GithubProfile {
   if (
     typeof r.avatar_url !== 'string' ||
     new URL(r.avatar_url).origin !== 'https://avatars.githubusercontent.com' ||
-    r.avatar_local !== 'github-avatar.jpg'
+    r.avatar_local !== 'github-avatar.jpg' ||
+    typeof r.avatar_sha256 !== 'string' ||
+    !/^[a-f0-9]{64}$/.test(r.avatar_sha256)
   )
     throw Error('Public profile avatar origin/path is invalid')
   if (
@@ -157,6 +160,7 @@ export function validateProfile(value: unknown): GithubProfile {
     bio: r.bio as string | null,
     avatar_url: r.avatar_url,
     avatar_local: r.avatar_local,
+    avatar_sha256: r.avatar_sha256,
     public_repos: r.public_repos as number,
     followers: r.followers as number,
     following: r.following as number,
@@ -206,7 +210,7 @@ export function initialActivity(): ActivityData {
 export async function loadActivity(signal: AbortSignal): Promise<ActivityData> {
   const initial = initialActivity()
   const fetchData = async (url: string) => {
-    const response = await fetch(url, { signal })
+    const response = await fetch(url, { signal, cache: 'no-cache' })
     if (!response.ok) throw Error(`${url}: HTTP ${response.status}`)
     return response.json() as Promise<unknown>
   }

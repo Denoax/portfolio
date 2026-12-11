@@ -6,8 +6,8 @@ import * as THREE from 'three'
 import { displayedThemeMix } from '../../core/theme'
 import { GlassDomMirror } from './GlassDomMirror'
 import { glassOptics } from '../../core/glassOptics'
-import { FlyingPanes } from './FlyingPanes'
-import { paneFlights } from './PaneFlights'
+import { FlyingPanes, flightAtlasSize } from './FlyingPanes'
+import { paneFlights, PANE_BLEND_PX } from './PaneFlights'
 import { bindDefaultFramebuffer } from '../defaultFramebuffer'
 import { projectedActionBox } from '../../core/projectedElementBox'
 
@@ -186,7 +186,7 @@ export function GlassLayer({
         mirrorFrameMs: 0,
         mirrorMaxMs: 0,
         mirrorTotalMs: 0,
-        flightTextureBytes: 2048 * 2048 * 4,
+        flightTextureBytes: flightAtlasSize() ** 2 * 4,
         flightCapacity: 32768,
         lensTextureReads: 7,
         mode: 'inactive',
@@ -366,7 +366,10 @@ export function GlassLayer({
           : r.height
       if (front <= 0) continue
       const panel = element.dataset.glassLens === 'window'
-      if (panel) windowSurfaces.push(element)
+      // These panes composite over the real projected DOM. Cloning and masking
+      // the banner here displaced its ink at the native/flight boundary.
+      if (panel && !element.matches('#projects-index,#info-panel,#experience-settings'))
+        windowSurfaces.push(element)
       const computed = getComputedStyle(element)
       const projected = projectedActionBox(element, computed, r)
       state.localSize.setXY(count, projected?.width ?? 0, projected?.height ?? 0)
@@ -409,7 +412,7 @@ export function GlassLayer({
           1,
         )
       } else state.parentOptics.setXYZW(count, 0, 0, 1, 0)
-      state.front.setXY(count, front, flight && flight.flight.opening && flight.flight.progress < 1 ? Math.min(10, (1 - flight.front) * flight.flight.rect.height) : 0)
+      state.front.setXY(count, front, flight && flight.flight.opening && flight.flight.progress < 1 ? Math.min(PANE_BLEND_PX, (1 - flight.front) * flight.flight.rect.height) : 0)
       state.optics.setXYZW(
         count,
         profile.magnification,

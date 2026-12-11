@@ -278,14 +278,12 @@ export function HubScene({
     const initial = Math.round(
       presentation.current.target * (menuViews.length - 1),
     )
+    const portraitMedia = matchMedia('(max-width:719px) and (min-height:601px)').matches
     const neighbors = menuViews.filter(
-      (_, index) => Math.abs(initial - index) <= 1,
+      (view, index) => view.presentation === 'media' && Math.abs(initial - index) <= 1,
     )
     Promise.all([
-      ...neighbors.flatMap((view) => [
-        loadPoster.current(view.image),
-        loadPoster.current(view.portrait),
-      ]),
+      ...neighbors.map((view) => loadPoster.current(portraitMedia ? view.portrait : view.image)),
       resources.ringwriter.prepare(),
       nativeFonts().then(() => boot.resource(bootToken,'native-fonts')),
     ])
@@ -385,7 +383,6 @@ export function HubScene({
       0.2,
       delta,
     )
-    const short = size.height < 600
     const portrait = size.width < 720,
       height = 2.25,
       width = (height * size.width) / size.height
@@ -438,17 +435,19 @@ export function HubScene({
         previewTexture.current = { video, texture }
       }
     }
+    const layoutAtSize = pairedReelLayout(size.width, size.height)
     for (let i = 0; i < menuViews.length; i++) {
       const group = groups.current[i]
       if (!group) continue
       const pose = counterReelPose(i, menu.rendered, menuViews.length, 'media')
-      const layout = pairedReelLayout(size.width, size.height)
+      const layout = layoutAtSize
+      const view = menuViews[i]
       const {
         width: cssWidth,
         height: cssHeight,
         x: centerX,
         y: centerY,
-      } = layout.media
+      } = view.presentation === 'activity' ? layout.profile : layout.media
       const panelWidth = (cssWidth / size.height) * height,
         panelHeight = (cssHeight / size.height) * height
       const spacing = ((layout.spacing / size.height) * height) / 1.9
@@ -457,16 +456,19 @@ export function HubScene({
         (0.5 - centerY / size.height) * height + pose.y * spacing,
         pose.z,
       )
+      const distance = Math.abs(i - menu.rendered * (menuViews.length - 1))
+      const tilt = view.presentation === 'activity' ? Math.min(1, distance * 2) : 1
       group.rotation.set(
         pose.pitch,
-        portrait ? -0.025 : 0.1,
-        portrait ? -0.006 : -0.012,
+        (portrait ? -0.025 : 0.1) * tilt,
+        (portrait ? -0.006 : -0.012) * tilt,
       )
       const scale = i === selected ? enlargement : 1
       group.scale.set(panelWidth * scale, panelHeight * scale, 1)
       const material = resources.materials[i]
-      const view = menuViews[i]
-      const path = portrait && !short ? view.portrait : view.image
+      const portraitMedia = portrait && size.height >= 601
+      const path = portraitMedia ? view.portrait : view.image
+      const previousPath = portraitMedia ? view.image : view.portrait
       if (
         view.presentation === 'media' &&
         Math.abs(selected - i) <= 1 &&
@@ -479,7 +481,7 @@ export function HubScene({
       )
       const texture = isVideo
         ? previewTexture.current!.texture
-        : media.current.get(path)
+        : media.current.get(path) ?? media.current.get(previousPath)
       material.uniforms.uCustom.value = view.presentation !== 'media'
       material.uniforms.uCustomColor.value
         .copy(darkField)
@@ -492,7 +494,6 @@ export function HubScene({
           (isVideo ? video!.videoHeight : texture.image.height)
       }
       material.uniforms.uSize.value.set(panelWidth, panelHeight)
-      const distance = Math.abs(i - menu.rendered * (menuViews.length - 1))
       material.uniforms.uDistance.value = distance
       material.uniforms.uOpacity.value =
         loaded.current && texture && view.presentation === 'media'
@@ -538,15 +539,16 @@ export function HubScene({
           y: ((1 - p.y) * size.height) / 2,
         }),
       )
-      target.style.left = '0px'
-      target.style.top = '0px'
-      target.style.width = `${cssWidth}px`
-      target.style.height = `${cssHeight}px`
+      const distance = Math.abs(index - menu.rendered * (menuViews.length - 1))
+      const flat = view.presentation === 'activity' && distance <= 0.003
+      target.style.left = flat ? `${left}px` : '0px'
+      target.style.top = flat ? `${top}px` : '0px'
+      target.style.width = `${flat ? right - left : cssWidth}px`
+      target.style.height = `${flat ? bottom - top : cssHeight}px`
       target.style.transformOrigin = '0 0'
-      target.style.transform = panelTransform(points, cssWidth, cssHeight)
+      target.style.transform = flat ? 'none' : panelTransform(points, cssWidth, cssHeight)
       target.style.borderRadius = `${(0.05 / 2.25) * size.height}px`
       target.dataset.ready = String(target.dataset.projectId === view.id)
-      const distance = Math.abs(index - menu.rendered * (menuViews.length - 1))
       target.style.opacity = String(
         reveal * (distance < 2.1 ? Math.max(0.16, 1 - distance * 0.38) : 0),
       )
@@ -559,7 +561,7 @@ export function HubScene({
       )
     }
     // Frameless native text shares the right reel's actual camera and pose.
-    const layout = pairedReelLayout(size.width, size.height)
+    const layout = layoutAtSize
     for (const [id, target] of menu.textTargets) {
       const index = menuViews.findIndex((view) => view.id === id)
       if (index < 0) continue

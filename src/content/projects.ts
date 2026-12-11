@@ -19,6 +19,7 @@ export interface Project {
   kind: 'webgl' | 'desktop' | 'cli' | 'web' | 'code' | 'documentation'
   presentation: 'media' | 'gravity' | 'activity'
   previewMotion: boolean
+  playOnSelection: boolean
   accent: string
   publishedRevision: string
   capturedSourceRevision: string
@@ -65,6 +66,15 @@ const content = [
     'desktop',
     'kona',
     '#08111f',
+  ],
+  [
+    'cachyos-amethyst-dotfiles',
+    'CachyOS Amethyst',
+    ['CachyOS', 'Amethyst'],
+    'A monochrome Hyprland desktop with an amethyst accent.',
+    'desktop',
+    'cachyos-amethyst-worlds001',
+    '#101014',
   ],
   [
     'codex-hermes-router',
@@ -165,6 +175,7 @@ const catalogue: Project[] = content.map(
             ? 'activity'
             : 'media',
       previewMotion,
+      playOnSelection: name === 'farm-stand',
       accent: order.find((item) => item.id === String(repo.id))!
         .accent,
       publishedRevision: repo.observed_head ?? '',
@@ -188,9 +199,11 @@ const catalogue: Project[] = content.map(
         href:
           name === 'visual-music'
             ? 'https://denoax.github.io/visual-music/'
-            : name === 'Denoax'
-              ? 'https://github.com/Denoax'
-              : repo.html_url,
+            : name === 'cachyos-amethyst-dotfiles'
+              ? 'https://denoax.github.io/cachyos-amethyst-dotfiles/'
+              : name === 'Denoax'
+                ? 'https://github.com/Denoax'
+                : repo.html_url,
       },
       image: native?.idle.src ?? `${base}-poster.webp`,
       portrait: native ? native.idle.portrait ?? native.idle.src : ['cli', 'code'].includes(kind)

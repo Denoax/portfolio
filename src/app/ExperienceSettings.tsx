@@ -74,20 +74,6 @@ export function ExperienceSettings({
         <div className="settings-body">
           {slider('displayBrightness', 'Brightness', 80, 140)}
           {slider('soundVolume', 'Sound volume', 0, 100)}
-          <label className="settings-motion">
-            <span>Less motion</span>
-            <input
-              type="checkbox"
-              role="switch"
-              checked={settings.motion === 'less'}
-              onChange={(e) =>
-                onChange({
-                  ...settings,
-                  motion: e.target.checked ? 'less' : 'system',
-                })
-              }
-            />
-          </label>
           <button
             type="button"
             className="ui-action settings-reset"

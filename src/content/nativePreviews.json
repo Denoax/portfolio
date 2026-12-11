@@ -1,3 +1,95 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "name": "pelagic-jellyfish-webgl",
+      "sourceRevision": "82f469a2e897052129c91ef51c7b32490b4b9e2d",
+      "idle": {
+        "src": "/assets/previews/pelagic-worlds001-poster.webp",
+        "portrait": "/assets/previews/pelagic-worlds001-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/pelagic-worlds001.webm",
+        "mp4": "/assets/previews/pelagic-worlds001.mp4",
+        "gif": "/assets/previews/pelagic-worlds001.gif",
+        "portraitWebm": "/assets/previews/pelagic-worlds001-portrait.webm",
+        "portraitMp4": "/assets/previews/pelagic-worlds001-portrait.mp4",
+        "portraitGif": "/assets/previews/pelagic-worlds001-portrait.gif"
+      }
+    },
+    {
+      "name": "visual-music",
+      "sourceRevision": "e7f6570b86cbed260325fc4c38e06c728c505ba5",
+      "idle": {
+        "src": "/assets/previews/visual-music-worlds001-poster.webp",
+        "portrait": "/assets/previews/visual-music-worlds001-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/visual-music-worlds001.webm",
+        "mp4": "/assets/previews/visual-music-worlds001.mp4",
+        "gif": "/assets/previews/visual-music-worlds001.gif",
+        "portraitWebm": "/assets/previews/visual-music-worlds001-portrait.webm",
+        "portraitMp4": "/assets/previews/visual-music-worlds001-portrait.mp4",
+        "portraitGif": "/assets/previews/visual-music-worlds001-portrait.gif"
+      }
+    },
+    {
+      "name": "hermes-workspace",
+      "sourceRevision": "086234864ab59809df1fec4880ea9773f23a7d09",
+      "idle": {
+        "src": "/assets/previews/hermes-workspace-worlds001-poster.webp",
+        "portrait": "/assets/previews/hermes-workspace-worlds001-portrait.webp"
+      },
+      "hover": null
+    },
+    {
+      "name": "farm-stand",
+      "sourceRevision": "7349113bfd7218e8600b3d20576179a7749bfee1",
+      "idle": {
+        "src": "/assets/previews/farm-stand-worlds001-poster.webp",
+        "portrait": "/assets/previews/farm-stand-worlds001-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/farm-stand-worlds001.webm",
+        "mp4": "/assets/previews/farm-stand-worlds001.mp4",
+        "gif": "/assets/previews/farm-stand-worlds001.gif",
+        "portraitWebm": "/assets/previews/farm-stand-worlds001-portrait.webm",
+        "portraitMp4": "/assets/previews/farm-stand-worlds001-portrait.mp4",
+        "portraitGif": "/assets/previews/farm-stand-worlds001-portrait.gif"
+      }
+    },
+    {
+      "name": "paseo-kona",
+      "sourceRevision": "93c7eea0e5229997bc7674003493b99d60118f91",
+      "idle": {
+        "src": "/assets/previews/paseo-kona-worlds001-poster.webp",
+        "portrait": "/assets/previews/paseo-kona-worlds001-portrait.webp"
+      },
+      "hover": null
+    },
+    {
+      "name": "cachyos-amethyst-dotfiles",
+      "sourceRevision": "890a70c1bbd0726bd9af9877ab0a76e4549e02ae",
+      "idle": {
+        "src": "/assets/previews/cachyos-amethyst-worlds001-poster.webp",
+        "portrait": "/assets/previews/cachyos-amethyst-worlds001-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/cachyos-amethyst-worlds001.webm",
+        "mp4": "/assets/previews/cachyos-amethyst-worlds001.mp4",
+        "gif": "/assets/previews/cachyos-amethyst-worlds001.gif",
+        "portraitWebm": "/assets/previews/cachyos-amethyst-worlds001-portrait.webm",
+        "portraitMp4": "/assets/previews/cachyos-amethyst-worlds001-portrait.mp4",
+        "portraitGif": "/assets/previews/cachyos-amethyst-worlds001-portrait.gif"
+      }
+    },
+    {
+      "name": "Kattis",
+      "sourceRevision": "2ac843c52d48ffd74f7fa3cf13f5308d5a4f68b2",
+      "idle": {
+        "src": "/assets/previews/kattis-worlds001-verdict.webp",
+        "portrait": "/assets/previews/kattis-worlds001-verdict-portrait.webp"
+      },
+      "hover": null
+    }
+  ]
 }

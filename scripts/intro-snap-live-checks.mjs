@@ -19,7 +19,7 @@ assert.equal(response.status, 200)
 const index = Buffer.from(await response.arrayBuffer())
 assert.equal(sha(index), expected.get('index.html').sha256)
 const ids = JSON.parse(await readFile('src/content/projectOrder.json', 'utf8')).map(row => row.id)
-assert.equal(ids.length, 11)
+assert.equal(ids.length, 12)
 const browser = await launchCaptureBrowser(), rows = []
 try {
   for (const [name, width, height, theme, volume] of [['desktop', 1440, 900, 'dark', 35], ['portrait', 390, 844, 'light', 0]]) {
@@ -115,14 +115,14 @@ try {
       const audio = await page.evaluate(() => releaseAudio)
       assert.equal(audio.filter(event => event.type === 'sfx' && event.cue === 'snap').length, volume ? 1 : 0)
       assert.equal(audio.filter(event => event.type === 'sfx' && event.cue === 'ripple').length, 0)
-      stage = 'eleven-project reel and original interactive Portfolio panel'
+      stage = 'twelve-project reel and original interactive Portfolio panel'
       await page.mouse.click(width / 2, height / 2)
       await page.locator('.identity-intro').waitFor({ state: 'detached' })
       await page.waitForSelector('[data-surface=hub]')
       await page.getByRole('button', { name: 'Portfolio letter field. Click or press Enter to drop a letter.', exact: true }).waitFor({ state: 'visible' })
       const actualIds = await page.locator('.menu-project[data-project-id]').evaluateAll(nodes => nodes.map(node => node.dataset.projectId))
       assert.deepEqual(actualIds, ids)
-      assert.equal(await page.locator('.global-proximity-rail > button').count(), 11)
+      assert.equal(await page.locator('.global-proximity-rail > button').count(), 12)
       await page.waitForFunction(id => __portfolio.menu.settledId === id, ids[0])
       await page.screenshot({ path: `${dir}/portfolio-worlds.png` })
       stage = 'real forward/reverse project reel scrolling'
@@ -163,6 +163,6 @@ try {
         scope: 'Actual compiled runtime, trusted inputs, native Chromium desktop and portrait emulation. Real shader uploads are observed without mutation. Physical devices, Brave/Safari, listening and human motion approval are unverified.' }, null, 2) + '\n')
     }
     if (failure) throw failure
-    console.log('PASS compiled/public momentum, snap/rebound, eleven projects, interactive Portfolio, Pelagic link and Settings:', name)
+    console.log('PASS compiled/public momentum, snap/rebound, twelve projects, interactive Portfolio, Pelagic link and Settings:', name)
   }
 } finally { await browser.close() }

@@ -28,7 +28,7 @@ An interactive portfolio with a living typographic opening, a scrolling project 
 
 ## The experience
 
-The opening is an infinite field of type. Rings fill the field around a small calm centre. Scroll to build bounded zoom momentum; opposite scrolling brakes before reversing. Hold to stop the spin and build a rubber-stretch sound and pressure tremble, then release for a short snap, letter rebound and direction reversal, then enter a reel of eleven actual projects, including Visual Music, Hermes Workspace and Paseo Kona. Pelagic opens its [GitHub repository](https://github.com/Denoax/pelagic-jellyfish-webgl) using the same direct resource-link flow as the other projects.
+The opening is an infinite field of type. Rings fill the field around a small calm centre. Scroll to build bounded zoom momentum; opposite scrolling brakes before reversing. Hold to stop the spin and build a rubber-stretch sound and pressure tremble, then release for a short snap, letter rebound and direction reversal, then enter a reel of twelve actual projects, including Visual Music, CachyOS Amethyst, Hermes Workspace and Paseo Kona. Pelagic opens its [GitHub repository](https://github.com/Denoax/pelagic-jellyfish-webgl) using the same direct resource-link flow as the other projects.
 
 | Opening | Project reel |
 |:---:|:---:|
@@ -51,9 +51,9 @@ The original Pelagic project and its real rock-lit jellyfish previews remain int
 
 | Light | Dark |
 |:---:|:---:|
-| <img src="showcase/github/settings-light.webp" alt="Light Settings pane with brightness, volume, Less motion and Reset settings" width="100%"> | <img src="showcase/github/settings-dark.webp" alt="The same functional live-glass Settings pane in Dark mode" width="100%"> |
+| <img src="showcase/github/settings-light.webp" alt="Light Settings with Brightness, Sound volume and Reset" width="100%"> | <img src="showcase/github/settings-dark.webp" alt="Dark Settings with Brightness, Sound volume and Reset" width="100%"> |
 
-The theme buddy changes the appearance. Brightness, sound volume and Less motion control actual rendering and playback behavior. Elastic sliders keep their numeric values bounded while allowing the thumb to travel beyond the pane. The compact shared-glass Reset restores those three visible preferences without changing the selected theme.
+The portfolio opens in dark mode. Use the theme buddy to switch appearances. Settings contains Brightness and Sound volume, and Reset restores the two sliders. The portfolio follows your operating system’s reduced-motion preference and preserves saved motion preferences.
 
 <details>
 <summary><strong>Portrait gallery</strong></summary>
@@ -75,10 +75,10 @@ Mobile has its own composition, safe edge spacing, scrollable pane bodies and pe
 | Area | Behavior |
 |:---|:---|
 | Opening | Continuous sharp Ringwriter, slowly arriving outer rings, pressure hold and reversible zoom |
-| Projects | Eleven real entries, manual scrolling, hover media and direct selection |
-| Position rail | Displayed-position bulge on 21 fine ticks, stronger pointer hover and 11 settled markers |
+| Projects | Twelve real entries, manual scrolling, hover media and direct selection |
+| Position rail | Displayed-position bulge on 21 fine ticks, stronger pointer hover and 12 settled markers |
 | Panes | Real-content4px flying panes, native controls, immediate dismissal and shared Close |
-| Preferences | Light/dark, bounded brightness, sound volume, Less motion and a scoped Reset |
+| Preferences | Dark on first visit, light/dark toggle, system reduced motion, brightness, sound volume and slider reset |
 | Pelagic | Original procedural jellyfish previews and direct repository link |
 | Resilience | Readiness-gated route fades, cancellation, graphics retry and static content |
 
@@ -91,7 +91,7 @@ Mobile has its own composition, safe edge spacing, scrollable pane bodies and pe
 | Opening | Short click/tap; Enter or Space | Enter the project reel without a mandatory loader |
 | Navigation | Projects | Enter the project reel |
 | Project reel | Scroll or select a rail marker | Browse or select a real project |
-| Project preview | Hover with a pointer | Play its actual media |
+| Project preview | Hover with a pointer or tap | Play its actual media. Farm Stand also plays once on selection |
 | Project | Explore | Open the selected project's destination |
 | About / Projects / Settings | Close or Escape | Dismiss the pane and restore appropriate focus |
 | Settings | Drag a slider; arrow keys when focused | Adjust the actual preference |

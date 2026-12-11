@@ -6,7 +6,7 @@ export type ThemePreference = 'system' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 // One displayed value serves DOM, the existing scene and its glass adapter.
 // q=0 is dark; q=1 is light. Preference remains the persisted target.
-let mix = Number(document.documentElement.dataset.colorTheme !== 'dark')
+let mix = Number(document.documentElement.dataset.colorTheme === 'light')
 let initialized = false
 const motion = new CriticalDamper(fromLinearThemeMix(mix))
 export const displayedThemeMix = () => mix

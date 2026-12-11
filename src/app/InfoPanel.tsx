@@ -65,7 +65,7 @@ export function InfoPanel({
             <a href="/credits">Credits ↗</a>
           </div>
           {onReplay && (
-            <button type="button" className="hub-text" onClick={onReplay}>
+            <button type="button" className="hub-text info-replay" onClick={onReplay}>
               Return to the start
             </button>
           )}

@@ -27,13 +27,12 @@ export function resetVisibleSettings(
     ...settings,
     displayBrightness: 100,
     soundVolume: 35,
-    motion: 'system',
   }
 }
 export const SETTINGS_KEY = 'portfolio:experience-settings:v1'
 export const DEFAULT_SETTINGS: Readonly<ExperienceSettings> = Object.freeze({
   version: 2,
-  theme: 'light',
+  theme: 'dark',
   displayBrightness: 100,
   cursorSize: 100,
   scrollPace: 100,

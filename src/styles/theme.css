@@ -505,28 +505,29 @@ html {
 }
 .profile-activity {
   position: relative;
-  width: min(530px, calc(100% - 36px));
+  width: min(690px, calc(100% - 32px));
+  max-height: 100%;
   margin: auto;
-  padding: 16px;
+  padding: 18px;
   background: var(--site-base);
   color: var(--site-ink);
-  border-radius: 28px;
-  overflow: hidden;
-  transform: translateY(-50%);
-  top: 50%;
+  border-radius: 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
   box-sizing: border-box;
 }
 .activity-calendar h3 {
-  font-size: 16px;
-  font-weight: 500;
-  line-height: 1.4;
+  font-size: 19px;
+  font-weight: 550;
+  line-height: 1.25;
   margin: 0 0 4px;
 }
 .activity-date {
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.35;
   color: var(--site-muted);
-  margin: 0 0 16px;
+  margin: 0 0 8px;
 }
 .activity-grid {
   display: flex;
@@ -540,14 +541,19 @@ html {
   flex-direction: column;
   gap: 3px;
   min-width: 0;
-  padding-top: 16px;
+  padding-top: 17px;
 }
 .activity-month {
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 9px;
+  font-size: 12px;
+  line-height: 1.1;
   color: var(--site-muted);
+}
+.activity-month[data-trailing='true'] {
+  left: auto;
+  right: 0;
 }
 .activity-week button,
 .activity-padding {
@@ -563,77 +569,30 @@ html {
 .activity-padding {
   visibility: hidden;
 }
-.activity-week button[data-level='1'] {
-  background: #24683d;
-}
-.activity-week button[data-level='2'] {
-  background: #278b45;
-}
-.activity-week button[data-level='3'] {
-  background: #28ad50;
-}
-.activity-week button[data-level='4'] {
-  background: #36cc60;
-}
+.activity-week button[data-level='1'] { background: #24683d; }
+.activity-week button[data-level='2'] { background: #278b45; }
+.activity-week button[data-level='3'] { background: #28ad50; }
+.activity-week button[data-level='4'] { background: #36cc60; }
 .activity-tooltip {
   position: absolute;
   top: 8px;
   left: 12px;
   right: 12px;
-  padding: 6px;
+  padding: 8px;
   margin: 0;
   border-radius: 8px;
   background: var(--site-ink);
   color: var(--site-base);
-  font-size: 11px;
+  font-size: 14px;
   pointer-events: none;
   z-index: 2;
 }
-.activity-issue,
-.activity-unavailable {
-  font-size: 10px;
-  line-height: 1.4;
-}
 @media (max-width: 719px) {
-  .profile-activity {
-    width: calc(100% - 12px);
-    padding: 8px;
-    border-radius: 18px;
-  }
-  .activity-calendar h3 {
-    font-size: 11px;
-  }
-  .activity-date {
-    font-size: 8px;
-    margin-bottom: 3px;
-  }
-  .activity-week {
-    gap: 2px;
-    padding-top: 13px;
-  }
-  .activity-grid {
-    max-width: 210px;
-    margin-inline: auto;
-    gap: 2px;
-  }
-  .activity-month {
-    font-size: 8px;
-  }
   .portfolio-gravity-cue {
     gap: 4px;
   }
 }
-@media (max-height: 600px) and (max-width: 719px) {
-  .profile-activity {
-    height: 100%;
-    max-height: 100%;
-  }
-  .activity-calendar {
-    height: 100%;
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-}
+
 .entry-continue-cue {
   position: absolute;
   left: 50%;
@@ -691,19 +650,23 @@ html {
 }
 
 /* Native profile content paints on approach. The real data owner stays mounted. */
+[data-native-presentation='activity'] {
+  display: grid;
+  align-items: center;
+}
 .menu-native-panel[data-current='false'] {
   pointer-events: none;
 }
 .github-profile {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  margin-bottom: 16px;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
 }
 .github-avatar {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 72px;
+  height: 72px;
   border-radius: 50%;
   object-fit: cover;
 }
@@ -712,132 +675,70 @@ html {
 }
 .github-identity h2 {
   margin: 0;
-  font-size: 16px;
-  line-height: 1.4;
-  font-weight: 600;
+  font-size: 22px;
+  line-height: 1.25;
+  font-weight: 650;
 }
 .github-identity h2 span {
-  font-size: 11px;
+  font-size: 13px;
   font-weight: 400;
   color: var(--site-muted);
 }
 .github-identity p {
-  margin: 2px 0 6px;
-  font-size: 11px;
-  line-height: 1.4;
+  margin: 2px 0;
+  font-size: 14px;
+  line-height: 1.35;
 }
 .github-identity a {
   color: inherit;
-  font-size: 11px;
+  font-size: 14px;
   display: inline-flex;
-  min-height: 30px;
+  min-height: 32px;
   align-items: center;
   text-underline-offset: 3px;
 }
 .github-identity small {
   display: block;
   color: var(--site-muted);
-  font-size: 10px;
+  font-size: 12px;
 }
 @media (max-width: 719px) {
   .profile-activity {
-    width: calc(100% - 16px);
-    padding: 8px;
-    border-radius: 12px;
+    width: calc(100% - 12px);
+    padding: 8px 12px;
+    border-radius: 14px;
   }
   .github-profile {
-    gap: 6px;
+    gap: 10px;
     margin-bottom: 5px;
   }
   .github-avatar {
-    width: 28px;
-    height: 28px;
+    width: 54px;
+    height: 54px;
   }
   .github-identity h2 {
-    font-size: 11px;
+    font-size: 17px;
   }
-  .github-identity h2 span,
   .github-identity p,
   .github-identity a {
-    font-size: 9px;
-  }
-  .github-identity p {
-    margin: 1px 0;
+    font-size: 13px;
   }
   .github-identity a {
-    min-height: 22px;
+    min-height: 26px;
   }
   .activity-calendar h3 {
-    font-size: 10px;
+    font-size: 15px;
   }
   .activity-date {
-    font-size: 8px;
-    margin-bottom: 3px;
-  }
-  .activity-week {
-    gap: 2px;
-    padding-top: 10px;
-  }
-  .activity-month {
-    font-size: 7px;
-  }
-  .activity-grid {
-    gap: 2px;
-  }
-}
-
-.menu-native-panel {
-  container-type: size;
-}
-@container (max-height:180px) {
-  .profile-activity {
-    padding: 6px;
-  }
-  .github-profile {
-    gap: 6px;
     margin-bottom: 4px;
   }
-  .github-avatar {
-    width: 24px;
-    height: 24px;
-  }
-  .github-identity h2 {
-    font-size: 10px;
-    line-height: 1.2;
-  }
-  .github-identity h2 span {
-    font-size: 8px;
-  }
-  .github-identity p {
-    font-size: 9px;
-    line-height: 1.2;
-    margin: 1px 0;
-  }
-  .github-identity a {
-    font-size: 9px;
-    line-height: 1.2;
-    min-height: 16px;
-  }
-  .activity-calendar h3 {
-    font-size: 10px;
-    line-height: 1.2;
-    margin-bottom: 2px;
-  }
-  .activity-date {
-    font-size: 8px;
-    line-height: 1.2;
-    margin-bottom: 2px;
-  }
   .activity-week {
-    gap: 1px;
-    padding-top: 9px;
+    gap: 2px;
+    padding-top: 15px;
   }
   .activity-week button,
   .activity-padding {
     aspect-ratio: auto;
-    height: 3.5px;
-  }
-  .activity-month {
-    font-size: 7px;
+    height: 7px;
   }
 }

@@ -32,8 +32,9 @@ try{
  for(let i=0;i<30;i++){await page.mouse.move(310+i*4,740+25*Math.sin(i*.15));await page.waitForTimeout(16)}
  await page.screenshot({path:out+'/dark-smoke.png'})
  const pigments=[]
- for(const [index,id] of [[1,'1357004367'],[8,'1388326955']]){
-  await page.getByRole('button',{name:'Projects',exact:true}).click();await page.locator('.projects-index-rows button').nth(index).click();await page.waitForFunction(id=>__portfolio.menu.settledId===id,id)
+ await page.getByRole('button',{name:'Projects',exact:true}).click();await page.waitForSelector('#projects-index[open]');assert.equal(await page.locator('.projects-index-rows button').count(),12);await page.keyboard.press('Escape');
+ for(const [title,id] of [['Pelagic','1357004367'],['Farm Stand','1388326955']]){
+  await page.getByRole('button',{name:'Projects',exact:true}).click();await page.locator('.projects-index-rows button').filter({hasText:title}).click();await page.waitForFunction(id=>__portfolio.menu.settledId===id,id)
   await page.mouse.move(310,740);await page.waitForTimeout(450);const observed=await state();assert(observed.smoke.field.pigment.every(Number.isFinite));pigments.push({id,pigment:observed.smoke.field.pigment})
  }
  assert.notDeepEqual(pigments[0].pigment,pigments[1].pigment)

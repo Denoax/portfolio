@@ -20,6 +20,16 @@ export function pairedReelLayout(width: number, height: number) {
   const mediaHeight = (mediaWidth * 9) / 16
   const mediaX = portrait ? (width - 56) / 2 : width * (short ? 0.62 : 0.675)
   const mediaY = portrait ? height * (short ? 0.32 : 0.265) : height * 0.47
+  const profileHeight = Math.min(230, Math.max(mediaHeight, height * 0.4 - 111))
+  const media = { x: mediaX, y: mediaY, width: mediaWidth, height: mediaHeight }
+  const profile = portrait
+    ? {
+        x: mediaX,
+        y: Math.max(mediaY, Math.min(111, height * 0.16) + profileHeight / 2),
+        width: width - 72,
+        height: profileHeight,
+      }
+    : media
   const textWidth = portrait
     ? width - 96
     : Math.min(
@@ -36,7 +46,8 @@ export function pairedReelLayout(width: number, height: number) {
   return {
     portrait,
     short,
-    media: { x: mediaX, y: mediaY, width: mediaWidth, height: mediaHeight },
+    media,
+    profile,
     text: { x: textX, y: textY, width: textWidth, height: textHeight },
     spacing: portrait
       ? Math.max(mediaHeight + 10, textHeight + 22)
