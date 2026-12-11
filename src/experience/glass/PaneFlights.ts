@@ -1,6 +1,7 @@
 import { paneNativeFront, paneFlightOpacity, MENU_OPEN_SECONDS, MENU_CLOSE_SECONDS } from '../../core/paneFlight'
 import type { FlightRect, Point2, TileFlight } from '../../core/paneFlight'
 import { paintPane } from './paintPane'
+import { HeaderPaneFilm, isHeaderPane } from './HeaderPaneFilm'
 
 export const PANE_BLEND_PX = 22
 
@@ -36,6 +37,7 @@ export interface PaneFlightField {
   paintVersion: number
   content: string
   fontState: string
+  film: HeaderPaneFilm | null
 }
 const contentOf = (node: HTMLElement) =>
   [...node.children]
@@ -128,7 +130,7 @@ class PaneFlightRegistry {
     const key = this.key(node),
       existing = this.fields.get(key)
     if (!this.enabled(node)) {
-      if (existing) this.restore(existing)
+      if (existing) this.release(existing)
       this.fields.delete(key)
       return
     }
@@ -137,6 +139,7 @@ class PaneFlightRegistry {
     if (rect.width < 1 || rect.height < 1) {
       if (existing && !opening) {
         this.restore(existing)
+        existing.film?.retarget(false, existing.lightPaint && document.documentElement.dataset.colorTheme === 'light' ? existing.lightPaint : existing.paint, existing.front)
         existing.flight = { ...existing.flight, opening: false, progress: 0 }
         existing.elapsed = 0
         existing.flight.duration = MENU_CLOSE_SECONDS
@@ -155,7 +158,9 @@ class PaneFlightRegistry {
           x: rect.left + rect.width / 2,
           y: rect.top,
         })
-    const fromFront = existing?.flight.opening ? existing.front : 0
+    const fromFront = existing?.flight.opening
+      ? existing.front
+      : existing?.film ? Math.min(existing.front, existing.film.bounds.height / rect.height) : 0
     const fromAlpha = existing
       ? paneFlightOpacity(
           existing.flight.progress,
@@ -205,7 +210,7 @@ class PaneFlightRegistry {
       },
       fromFront: opening ? fromFront : 0,
       fromAlpha,
-      front: opening ? fromFront : 0,
+      front: opening || isHeaderPane(node) ? fromFront : 0,
       paint,
       lightPaint,
       pane: node.matches('dialog'),
@@ -220,12 +225,19 @@ class PaneFlightRegistry {
       paintVersion,
       content,
       fontState,
+      film: isHeaderPane(node) ? existing?.film ?? new HeaderPaneFilm(node, anchor) : null,
     }
+    field.film?.retarget(
+      opening,
+      !opening ? paintPane(node, rect.width, rect.height) : undefined,
+      fromFront,
+    )
+    field.film?.draw(opening, 0, field.flight.rect, anchor, field.radius)
     if (!existing && this.fields.size >= 4) {
       const oldest =
         [...this.fields.values()].find((f) => !f.flight.opening) ??
         this.fields.values().next().value!
-      this.restore(oldest)
+      this.release(oldest)
       this.fields.delete(oldest.key)
     }
     if (existing) this.metrics.retargets++
@@ -281,8 +293,13 @@ class PaneFlightRegistry {
     this.paintFront(field)
   }
   private paintFront(field: PaneFlightField) {
-    const visible = field.front * field.flight.rect.height
+    const rect = field.flight.rect
+    const fullyWide = !field.film || field.film.bounds.width >= rect.width - 1
+    const visible = fullyWide
+      ? Math.min(field.front * rect.height, field.film ? Math.max(0, field.film.bounds.y + field.film.bounds.height - rect.y) : rect.height)
+      : 0
     const seam = Math.min(PANE_BLEND_PX, field.flight.rect.height - visible)
+    field.film?.reveal(visible, rect.height, seam)
     field.node.dataset.paneFront = String(field.front)
     field.node.style.setProperty('--pane-front-px', `${visible}px`)
     field.node.style.setProperty('--pane-solid-px', `${Math.max(0, visible - seam)}px`)
@@ -319,16 +336,22 @@ class PaneFlightRegistry {
     field.groups = []
     field.controls.clear()
   }
+  private release(field: PaneFlightField) {
+    this.restore(field)
+    field.film?.remove()
+  }
   step(dt: number) {
     const start = performance.now()
     for (const [key, field] of this.fields) {
       if (field.flight.progress === 1 && field.flight.opening) {
         if (
-          !field.node.isConnected ||
+          !field.node.isConnected || !this.enabled(field.node) ||
           (field.node instanceof HTMLDialogElement && !field.node.open)
         ) {
-          this.restore(field)
+          this.release(field)
           this.fields.delete(key)
+        } else if (field.film) {
+          field.film.draw(true, 1, rectOf(field.node.getBoundingClientRect()), field.flight.anchor, field.radius)
         }
         continue
       }
@@ -350,6 +373,7 @@ class PaneFlightRegistry {
               field.fromAlpha,
             )
             this.restore(field)
+            field.film?.retarget(true)
             field.fromFront = front
             field.elapsed = 0
             field.flight = {
@@ -408,6 +432,7 @@ class PaneFlightRegistry {
         field.elapsed = field.flight.duration
       } else field.elapsed += Math.max(0, Math.min(0.05, dt))
       field.flight.progress = Math.min(1, field.elapsed / field.flight.duration)
+      field.film?.draw(field.flight.opening, field.flight.progress, field.flight.rect, field.flight.anchor, field.radius)
       if (field.flight.opening) {
         field.front = paneNativeFront(
           field.flight.progress,
@@ -418,8 +443,11 @@ class PaneFlightRegistry {
         this.paintFront(field)
       }
       if (field.flight.progress === 1) {
-        this.restore(field)
-        if (!field.flight.opening) this.fields.delete(key)
+        if (field.flight.opening) this.restore(field)
+        else {
+          this.release(field)
+          this.fields.delete(key)
+        }
       }
     }
     this.metrics.active = [...this.fields.values()].filter(
@@ -430,7 +458,7 @@ class PaneFlightRegistry {
     this.metrics.maxFrameMs = Math.max(this.metrics.maxFrameMs, elapsed)
   }
   finish() {
-    for (const field of this.fields.values()) this.restore(field)
+    for (const field of this.fields.values()) this.release(field)
     this.fields.clear()
     this.clickedOrigin = null
     this.origins = new WeakMap()

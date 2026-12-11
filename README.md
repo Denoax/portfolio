@@ -91,7 +91,7 @@ Mobile has its own composition, safe edge spacing, scrollable pane bodies and pe
 | Opening | Short click/tap; Enter or Space | Enter the project reel without a mandatory loader |
 | Navigation | Projects | Enter the project reel |
 | Project reel | Scroll or select a rail marker | Browse or select a real project |
-| Project preview | Hover with a pointer or tap | Play its actual media. Farm Stand also plays once on selection |
+| Project preview | Hover with a pointer or tap | Play its actual media. Farm Stand plays once on selection |
 | Project | Explore | Open the selected project's destination |
 | About / Projects / Settings | Close or Escape | Dismiss the pane and restore appropriate focus |
 | Settings | Drag a slider; arrow keys when focused | Adjust the actual preference |

@@ -36,10 +36,17 @@
       "name": "hermes-workspace",
       "sourceRevision": "086234864ab59809df1fec4880ea9773f23a7d09",
       "idle": {
-        "src": "/assets/previews/hermes-workspace-worlds001-poster.webp",
-        "portrait": "/assets/previews/hermes-workspace-worlds001-portrait.webp"
+        "src": "/assets/previews/hermes-workspace-worlds002-poster.webp",
+        "portrait": "/assets/previews/hermes-workspace-worlds002-portrait.webp"
       },
-      "hover": null
+      "hover": {
+        "webm": "/assets/previews/hermes-workspace-worlds002.webm",
+        "mp4": "/assets/previews/hermes-workspace-worlds002.mp4",
+        "gif": "/assets/previews/hermes-workspace-worlds002.gif",
+        "portraitWebm": "/assets/previews/hermes-workspace-worlds002-portrait.webm",
+        "portraitMp4": "/assets/previews/hermes-workspace-worlds002-portrait.mp4",
+        "portraitGif": "/assets/previews/hermes-workspace-worlds002-portrait.gif"
+      }
     },
     {
       "name": "farm-stand",
@@ -61,10 +68,17 @@
       "name": "paseo-kona",
       "sourceRevision": "93c7eea0e5229997bc7674003493b99d60118f91",
       "idle": {
-        "src": "/assets/previews/paseo-kona-worlds001-poster.webp",
-        "portrait": "/assets/previews/paseo-kona-worlds001-portrait.webp"
+        "src": "/assets/previews/paseo-kona-worlds002-poster.webp",
+        "portrait": "/assets/previews/paseo-kona-worlds002-portrait.webp"
       },
-      "hover": null
+      "hover": {
+        "webm": "/assets/previews/paseo-kona-worlds002.webm",
+        "mp4": "/assets/previews/paseo-kona-worlds002.mp4",
+        "gif": "/assets/previews/paseo-kona-worlds002.gif",
+        "portraitWebm": "/assets/previews/paseo-kona-worlds002-portrait.webm",
+        "portraitMp4": "/assets/previews/paseo-kona-worlds002-portrait.mp4",
+        "portraitGif": "/assets/previews/paseo-kona-worlds002-portrait.gif"
+      }
     },
     {
       "name": "cachyos-amethyst-dotfiles",
@@ -86,10 +100,49 @@
       "name": "Kattis",
       "sourceRevision": "2ac843c52d48ffd74f7fa3cf13f5308d5a4f68b2",
       "idle": {
-        "src": "/assets/previews/kattis-worlds001-verdict.webp",
-        "portrait": "/assets/previews/kattis-worlds001-verdict-portrait.webp"
+        "src": "/assets/previews/kattis-worlds002.webp",
+        "portrait": "/assets/previews/kattis-worlds002-portrait.webp"
       },
-      "hover": null
+      "hover": {
+        "webm": "/assets/previews/kattis-worlds002.webm",
+        "mp4": "/assets/previews/kattis-worlds002.mp4",
+        "gif": "/assets/previews/kattis-worlds002.gif",
+        "portraitWebm": "/assets/previews/kattis-worlds002-portrait.webm",
+        "portraitMp4": "/assets/previews/kattis-worlds002-portrait.mp4",
+        "portraitGif": "/assets/previews/kattis-worlds002-portrait.gif"
+      }
+    },
+    {
+      "name": "janktrace",
+      "sourceRevision": "cd18c04f1d17c624fbd635fad074162a7eafa52d",
+      "idle": {
+        "src": "/assets/previews/janktrace-worlds002-poster.webp",
+        "portrait": "/assets/previews/janktrace-worlds002-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/janktrace-worlds002.webm",
+        "mp4": "/assets/previews/janktrace-worlds002.mp4",
+        "gif": "/assets/previews/janktrace-worlds002.gif",
+        "portraitWebm": "/assets/previews/janktrace-worlds002-portrait.webm",
+        "portraitMp4": "/assets/previews/janktrace-worlds002-portrait.mp4",
+        "portraitGif": "/assets/previews/janktrace-worlds002-portrait.gif"
+      }
+    },
+    {
+      "name": "codex-hermes-router",
+      "sourceRevision": "006bdeb15433d72bacc8557933af81980ebd55c4",
+      "idle": {
+        "src": "/assets/previews/codex-hermes-worlds002-poster.webp",
+        "portrait": "/assets/previews/codex-hermes-worlds002-portrait.webp"
+      },
+      "hover": {
+        "webm": "/assets/previews/codex-hermes-worlds002.webm",
+        "mp4": "/assets/previews/codex-hermes-worlds002.mp4",
+        "gif": "/assets/previews/codex-hermes-worlds002.gif",
+        "portraitWebm": "/assets/previews/codex-hermes-worlds002-portrait.webm",
+        "portraitMp4": "/assets/previews/codex-hermes-worlds002-portrait.mp4",
+        "portraitGif": "/assets/previews/codex-hermes-worlds002-portrait.gif"
+      }
     }
   ]
 }

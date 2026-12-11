@@ -1,9 +1,8 @@
 // Copyright (c) 2026 Swami Malode. Adapted RareUI GitHub Activity, pin b4de46e.
 // MIT + Commons Clause + Attribution: /assets/notices/rareui-license.txt.
-// The calendar and tooltip retain the source's geometry. Official profile and
+// The calendar retains the source's geometry. Official profile and
 // calendar snapshots paint before refresh; selection does not restart them.
-import { useEffect, useMemo, useRef, useState } from 'react'
-import { AnimatePresence, motion } from 'motion/react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   calendarWeeks,
   initialActivity,
@@ -25,17 +24,18 @@ const describe = (day: Contribution) =>
   `${day.count} ${day.count === 1 ? 'contribution' : 'contributions'} on ${formatter.format(new Date(day.date + 'T00:00:00Z'))}`
 export function ProfileActivity({
   active,
-  reduced,
   onProfile,
 }: {
   active: boolean
-  reduced: boolean
   onProfile: (event: React.MouseEvent<HTMLAnchorElement>) => void
 }) {
   const [data, setData] = useState<ActivityData>(initialActivity)
   const [width, setWidth] = useState(0),
     [focused, setFocused] = useState(''),
-    [tip, setTip] = useState<Contribution | null>(null)
+    [selected, setSelected] = useState<Contribution | null>(null),
+    [hovered, setHovered] = useState<Contribution | null>(null)
+  const detailId = useId()
+  const dayDetail = active ? hovered ?? selected : null
   const node = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const abort = new AbortController()
@@ -58,7 +58,10 @@ export function ProfileActivity({
     return () => observer.disconnect()
   }, [])
   useEffect(() => {
-    if (!active) setTip(null)
+    if (!active) {
+      setHovered(null)
+      setSelected(null)
+    }
   }, [active])
   const narrow = width > 0 && width < 430
   const days = useMemo(() => {
@@ -95,11 +98,16 @@ export function ProfileActivity({
       event.preventDefault()
       const next =
         days[Math.max(0, Math.min(days.length - 1, i + delta[event.key]))]
+      setHovered(null)
       setFocused(next.date)
+      setSelected(next)
       node.current
         ?.querySelector<HTMLButtonElement>(`[data-date="${next.date}"]`)
         ?.focus({ preventScroll: true })
-    } else if (event.key === 'Escape') setTip(null)
+    } else if (event.key === 'Escape') {
+      setHovered(null)
+      setSelected(null)
+    }
   }
   const profile = data.profile
   return (
@@ -121,6 +129,9 @@ export function ProfileActivity({
           />
         )}
         <div className="github-identity">
+          <div className="activity-day-detail" id={detailId}>
+            {dayDetail && describe(dayDetail)}
+          </div>
           <h2>
             {profile?.name ?? 'GitHub'} <span>@Denoax</span>
           </h2>
@@ -170,20 +181,26 @@ export function ProfileActivity({
                         data-level={day.level}
                         data-count={day.count}
                         aria-label={describe(day)}
+                        aria-details={dayDetail?.date === day.date ? detailId : undefined}
+                        aria-selected={selected?.date === day.date}
                         tabIndex={active && day.date === tabDate ? 0 : -1}
                         onFocus={() => {
                           if (active) {
+                            setHovered(null)
                             setFocused(day.date)
-                            setTip(day)
+                            setSelected(day)
                           }
                         }}
-                        onBlur={() => setTip(null)}
-                        onPointerEnter={() => {
-                          if (active) setTip(day)
+                        onPointerEnter={(event) => {
+                          if (active && event.pointerType !== 'touch') setHovered(day)
                         }}
-                        onPointerLeave={() => setTip(null)}
+                        onPointerLeave={() => setHovered(null)}
                         onClick={() => {
-                          if (active) setTip(day)
+                          if (active) {
+                            setHovered(null)
+                            setFocused(day.date)
+                            setSelected(day)
+                          }
                         }}
                         onKeyDown={(e) => {
                           if (active) cellKey(e, day)
@@ -204,20 +221,6 @@ export function ProfileActivity({
           </p>
         )}
       </div>
-      <AnimatePresence>
-        {active && tip && (
-          <motion.div
-            className="activity-tooltip"
-            role="tooltip"
-            initial={reduced ? false : { opacity: 0, y: 3 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduced ? 0 : 0.12 }}
-          >
-            {describe(tip)}
-          </motion.div>
-        )}
-      </AnimatePresence>
     </div>
   )
 }

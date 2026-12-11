@@ -24,7 +24,7 @@ const copy: Record<string, { overview: string; details: string[] }> = {
       'A local Hermes interface for persistent projects, conversations and file review.',
     details: [
       'Projects, conversations and files share one interface with retained drafts.',
-      'The preview shows the actual interface with labelled documentation fixtures.',
+      'The preview animates the project’s original Hermes Workspace banner.',
     ],
   },
   '1355818842': {
@@ -80,7 +80,7 @@ const copy: Record<string, { overview: string; details: string[] }> = {
       'My C++ solutions to Open Kattis problems. A collection of programming practice and problem-solving work.',
     details: [
       'Competitive-programming solutions, available as source in the repository.',
-      'The preview shows the Open Kattis Accepted result for Feline Friendship.',
+      'The Open Kattis preview follows Feline Friendship from compiling through Accepted (29/29, submission 21000127).',
     ],
   },
   '1352586659': {

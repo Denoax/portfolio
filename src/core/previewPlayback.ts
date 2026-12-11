@@ -30,7 +30,7 @@ export class PreviewPlayback {
   private sequence = 0
   private allowed = true
   private canStart = true
-  private intent: 'hover' | 'explicit' | 'selection' | null = null
+  private intent: 'hover' | 'selection' | null = null
   private paused = false
   private owner: MediaOwner | null = null
   private snapshot: PreviewSnapshot = {
@@ -46,9 +46,6 @@ export class PreviewPlayback {
     return () => {
       this.listeners.delete(listener)
     }
-  }
-  get explicitlyStarted() {
-    return this.intent === 'explicit'
   }
   get video() {
     return ['playing', 'paused'].includes(this.snapshot.state)
@@ -121,7 +118,7 @@ export class PreviewPlayback {
     }
     if (this.snapshot.state !== 'poster') this.publish('poster', null)
   }
-  start(project: Project, intent: 'hover' | 'explicit' | 'selection' = 'hover') {
+  start(project: Project, intent: 'hover' | 'selection' = 'hover') {
     if (!this.canStart || !this.allowed || this.paused || document.hidden)
       return
     // A real still is a complete preview, with no decoder or failed-video state.
@@ -133,10 +130,7 @@ export class PreviewPlayback {
       this.snapshot.projectId === project.id &&
       (['preparing', 'playing', 'gif'].includes(this.snapshot.state) ||
         (this.snapshot.state === 'error' && intent === 'hover'))
-    ) {
-      if (intent === 'explicit') this.intent = intent
-      return
-    }
+    ) return
     this.stop()
     this.intent = intent
     const video = document.createElement('video')

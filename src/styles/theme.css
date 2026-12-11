@@ -573,19 +573,15 @@ html {
 .activity-week button[data-level='2'] { background: #278b45; }
 .activity-week button[data-level='3'] { background: #28ad50; }
 .activity-week button[data-level='4'] { background: #36cc60; }
-.activity-tooltip {
-  position: absolute;
-  top: 8px;
-  left: 12px;
-  right: 12px;
-  padding: 8px;
-  margin: 0;
-  border-radius: 8px;
-  background: var(--site-ink);
-  color: var(--site-base);
-  font-size: 14px;
-  pointer-events: none;
-  z-index: 2;
+.activity-day-detail {
+  height: 18px;
+  color: var(--site-ink);
+  font-size: 13px;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 @media (max-width: 719px) {
   .portfolio-gravity-cue {
@@ -724,7 +720,7 @@ html {
     font-size: 13px;
   }
   .github-identity a {
-    min-height: 26px;
+    min-height: 24px;
   }
   .activity-calendar h3 {
     font-size: 15px;

@@ -321,7 +321,7 @@ export function GlassLayer({
       if (
         !element.isConnected ||
         !element.getClientRects().length ||
-        element.closest('[hidden]') ||
+        element.closest('[hidden],[data-header-film]') ||
         (element.closest('[inert]') && !(element.closest('[inert]')?.id === 'root' && boot.getSnapshot().phase !== 'COMPLETE')) ||
         (modal && !modal.contains(element))
       )

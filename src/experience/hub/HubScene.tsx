@@ -432,6 +432,9 @@ export function HubScene({
       if (video) {
         const texture = new THREE.VideoTexture(video)
         texture.colorSpace = THREE.SRGBColorSpace
+        // Playback publishes only after a decoded frame. Upload it immediately
+        // instead of waiting for the texture's next video-frame callback.
+        texture.needsUpdate = true
         previewTexture.current = { video, texture }
       }
     }
@@ -463,7 +466,7 @@ export function HubScene({
         (portrait ? -0.025 : 0.1) * tilt,
         (portrait ? -0.006 : -0.012) * tilt,
       )
-      const scale = i === selected ? enlargement : 1
+      const scale = i === selected && view.presentation !== 'activity' ? enlargement : 1
       group.scale.set(panelWidth * scale, panelHeight * scale, 1)
       const material = resources.materials[i]
       const portraitMedia = portrait && size.height >= 601
@@ -524,12 +527,6 @@ export function HubScene({
         new THREE.Vector3(0.5, -0.5, -0.04),
         new THREE.Vector3(0.5, 0.5, -0.04),
       ].map((point) => point.applyMatrix4(group.matrixWorld).project(camera))
-      const left = ((Math.min(...corners.map((p) => p.x)) + 1) * size.width) / 2
-      const right =
-        ((Math.max(...corners.map((p) => p.x)) + 1) * size.width) / 2
-      const top = ((1 - Math.max(...corners.map((p) => p.y))) * size.height) / 2
-      const bottom =
-        ((1 - Math.min(...corners.map((p) => p.y))) * size.height) / 2
       const view = menuViews[index]
       const cssWidth = (group.scale.x / 2.25) * size.height
       const cssHeight = (group.scale.y / 2.25) * size.height
@@ -541,10 +538,22 @@ export function HubScene({
       )
       const distance = Math.abs(index - menu.rendered * (menuViews.length - 1))
       const flat = view.presentation === 'activity' && distance <= 0.003
-      target.style.left = flat ? `${left}px` : '0px'
-      target.style.top = flat ? `${top}px` : '0px'
-      target.style.width = `${flat ? right - left : cssWidth}px`
-      target.style.height = `${flat ? bottom - top : cssHeight}px`
+      const profile = layoutAtSize.profile
+      if (view.presentation === 'activity' && !flat) {
+        const settle = 1 - THREE.MathUtils.smoothstep(distance, 0.003, 0.12)
+        for (let corner = 0; corner < points.length; corner++) {
+          const x = profile.x + (corner % 2 === 0 ? -0.5 : 0.5) * profile.width
+          const y = profile.y + (corner < 2 ? -0.5 : 0.5) * profile.height
+          points[corner].x = THREE.MathUtils.lerp(points[corner].x, x, settle)
+          points[corner].y = THREE.MathUtils.lerp(points[corner].y, y, settle)
+        }
+      }
+      // At rest the calendar stays at CSS coordinates. Focus on a date cannot
+      // move the panel through hover scaling or camera parallax.
+      target.style.left = flat ? `${profile.x - profile.width / 2}px` : '0px'
+      target.style.top = flat ? `${profile.y - profile.height / 2}px` : '0px'
+      target.style.width = `${flat ? profile.width : cssWidth}px`
+      target.style.height = `${flat ? profile.height : cssHeight}px`
       target.style.transformOrigin = '0 0'
       target.style.transform = flat ? 'none' : panelTransform(points, cssWidth, cssHeight)
       target.style.borderRadius = `${(0.05 / 2.25) * size.height}px`

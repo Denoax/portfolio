@@ -165,6 +165,7 @@ export function SelectionHub({
   )
   const preview = useSyncExternalStore(previews.subscribe, previews.getSnapshot)
   const project = menuViews[view],
+    manualPreview = project.previewMotion && !project.playOnSelection,
     playing =
       preview.projectId === project.id &&
       ['playing', 'paused', 'gif'].includes(preview.state)
@@ -625,12 +626,10 @@ export function SelectionHub({
             <a
               href={actionHref}
               className="menu-media-action"
-              aria-label={`${project.previewMotion ? 'Preview or open' : 'Open'} ${project.title}`}
-              aria-description={project.playOnSelection
-                ? 'Use Replay preview to play the entrance again. On touch, tap once to preview and again to open.'
-                : project.previewMotion
-                  ? 'Hover or focus to preview. On touch, tap once to preview and again to open.'
-                  : 'Open this project’s resource.'}
+              aria-label={`${manualPreview ? 'Preview or open' : 'Open'} ${project.title}`}
+              aria-description={manualPreview
+                ? 'Hover or focus to preview. On touch, tap once to preview and again to open.'
+                : 'Open this project’s resource.'}
               onPointerDown={(event) => {
                 gesture.current = {
                   x: event.clientX,
@@ -675,28 +674,19 @@ export function SelectionHub({
                 }
                 if (
                   matchMedia('(pointer:coarse)').matches &&
-                  project.previewMotion &&
+                  manualPreview &&
                   event.detail > 0 &&
                   touchPreview.current !== project.id &&
                   !presentation.current.reduced
                 ) {
                   event.preventDefault()
                   touchPreview.current = project.id
-                  previews.start(project, project.playOnSelection ? 'explicit' : 'hover')
+                  previews.start(project)
                   return
                 }
                 openProject(event, true)
               }}
             />
-            {project.playOnSelection && !presentation.current.reduced && (
-              <button
-                type="button"
-                className="farm-preview-replay"
-                onClick={() => previews.start(project, 'explicit')}
-              >
-                Replay preview
-              </button>
-            )}
           </div>
           <div className="menu-native-viewport">
             {menuViews
@@ -747,7 +737,6 @@ export function SelectionHub({
                     ) : (
                       <ProfileActivity
                         active={current && mediaEligible}
-                        reduced={presentation.current.reduced}
                         onProfile={(event) => {
                           if (
                             event.button ||
